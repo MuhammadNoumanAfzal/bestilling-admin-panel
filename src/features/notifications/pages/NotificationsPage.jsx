@@ -1,3 +1,4 @@
+import { safeInternalPath } from "../../../utils/safeInternalPath.js";
 import { nt, useNotificationLanguage, notificationError, notificationDialog } from "../notificationTranslation.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -368,14 +369,8 @@ export default function NotificationsPage() {
 
   async function handleOpenAction(notification) {
     const nextNotification = await markRowRead(notification, { showError: false });
-    const target = resolveAdminNotificationTarget(nextNotification);
-
-    if (/^https?:\/\//i.test(target)) {
-      window.location.assign(target);
-      return;
-    }
-
-    navigate(target);
+    const target = safeInternalPath(resolveAdminNotificationTarget(nextNotification), window.location.origin);
+    if (target) navigate(target);
   }
 
   function handleSummaryCardClick(cardId) {

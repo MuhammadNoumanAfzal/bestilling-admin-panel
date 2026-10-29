@@ -1,3 +1,4 @@
+import { vendorClasses } from "./vendorStyles.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -14,7 +15,6 @@ import VendorProfileSettings from "./VendorProfileSettings.jsx";
 import DeliveryFields from "./DeliveryFields.jsx";
 import { ActivityLog } from "./Operations.jsx";
 import VendorOrders from "./VendorOrders.jsx";
-import "./vendorManagement.css";
 import { ManagementDirtyContext } from "./dirtyContext.js";
 
 const TABS = [
@@ -37,10 +37,10 @@ function Availability({ snapshot, features, allowed, busy, perform, revision }) 
     const existing = settings.businessHours?.find(row => dayName(row.day) === day);
     return { day, enabled: Boolean(existing?.enabled), openTime: existing?.openTime?.slice(0, 5) || "09:00", closeTime: existing?.closeTime?.slice(0, 5) || "17:00" };
   });
-  return <div className="vm-stack">
+  return <div className={vendorClasses("vm-stack")}>
     <h2>{t("Availability")}</h2>
-    <section className="vm-subcard vm-section-header"><div><h3>{t("Accepting orders")}</h3><p>{snapshot?.isKitchenActive === true ? t("Orders are enabled") : snapshot?.isKitchenActive === false ? t("Orders are paused") : t("Not available")}</p></div>
-      <button className="vm-button" disabled={!allowed || !snapshot || !kitchenSupported || busy} onClick={() => perform(reason => api.kitchen(snapshot.id, !snapshot.isKitchenActive, features, reason), t(snapshot.isKitchenActive ? "Pause new orders for this vendor?" : "Resume new orders for this vendor?"), true)}>{t(snapshot?.isKitchenActive ? "Pause orders" : "Resume orders")}</button>
+    <section className={vendorClasses("vm-subcard vm-section-header")}><div><h3>{t("Accepting orders")}</h3><p>{snapshot?.isKitchenActive === true ? t("Orders are enabled") : snapshot?.isKitchenActive === false ? t("Orders are paused") : t("Not available")}</p></div>
+      <button className={vendorClasses("vm-button")} disabled={!allowed || !snapshot || !kitchenSupported || busy} onClick={() => perform(reason => api.kitchen(snapshot.id, !snapshot.isKitchenActive, features, reason), t(snapshot.isKitchenActive ? "Pause new orders for this vendor?" : "Resume new orders for this vendor?"), true)}>{t(snapshot?.isKitchenActive ? "Pause orders" : "Resume orders")}</button>
     </section>
     {(!hoursSupported || !kitchenSupported || !closureSupported) ? <Unavailable /> : null}
     <h3>{t("Business hours")}</h3>
@@ -49,15 +49,15 @@ function Availability({ snapshot, features, allowed, busy, perform, revision }) 
         for (const row of form.hours.filter(row => row.enabled)) validateSlots([{ day: row.day, start: row.openTime, end: row.closeTime }]);
         return api.targeted("hours", snapshot.id, form.hours.map(row => ({ ...row, openTime: row.enabled ? row.openTime : null, closeTime: row.enabled ? row.closeTime : null })), features, reason);
       }, null, true)}>
-      {(form, update) => <div className="vm-wide vm-stack">{form.hours.map((row, index) => <div className="vm-slot" key={row.day}>
+      {(form, update) => <div className={vendorClasses("vm-wide vm-stack")}>{form.hours.map((row, index) => <div className={vendorClasses("vm-slot")} key={row.day}>
         <Field label={row.day} type="checkbox" value={row.enabled} onChange={enabled => update("hours", form.hours.map((item, i) => i === index ? { ...item, enabled } : item))} />
         <Field label="Opening time" type="time" value={row.openTime} disabled={!row.enabled} onChange={openTime => update("hours", form.hours.map((item, i) => i === index ? { ...item, openTime } : item))} />
         <Field label="Closing time" type="time" value={row.closeTime} disabled={!row.enabled} onChange={closeTime => update("hours", form.hours.map((item, i) => i === index ? { ...item, closeTime } : item))} />
       </div>)}</div>}
     </SettingsForm>
     <h3>{t("Unavailable dates")}</h3>
-    {(settings.specialClosures || []).map(row => <div className="vm-subcard vm-section-header" key={row.id}><div><strong>{row.startDate} — {row.endDate}</strong><p>{row.reason}</p></div>
-      <button className="vm-button vm-danger" disabled={busy || !allowed || !features.mutations.deleteVendorSpecialClosure?.includes("vendorId")}
+    {(settings.specialClosures || []).map(row => <div className={vendorClasses("vm-subcard vm-section-header")} key={row.id}><div><strong>{row.startDate} — {row.endDate}</strong><p>{row.reason}</p></div>
+      <button className={vendorClasses("vm-button vm-danger")} disabled={busy || !allowed || !features.mutations.deleteVendorSpecialClosure?.includes("vendorId")}
         onClick={() => perform(reason => api.removeClosure(row.id, snapshot.id, features, reason), t("Remove this unavailable date range?"), true)}>{t("Remove")}</button></div>)}
     <SettingsForm key={"closure-" + revision} fields={[
       { name: "startDate", label: "Start date", type: "date", required: true }, { name: "endDate", label: "End date", type: "date", required: true },
@@ -155,7 +155,7 @@ function Workspace({ vendor }) {
   let content;
   if (tab === "profile") content = <VendorProfileSettings vendorId={vendor.id} snapshot={snapshot} features={features} options={options} can={can} busy={busy} perform={perform} revision={revision} confirmLeave={discardDrafts} onManageAccount={async()=>{if(await discardDrafts())setTab("account");}} />;
   if (tab === "menus") content = <Catalog key={tab} vendorId={snapshot?.id || vendor.id} kind="menus" allowed={can("menus") && Boolean(snapshot)} productsAllowed={can("products") && Boolean(snapshot)} features={features} options={options} revision={revision} busy={busy} perform={perform} />;
-  const pricingContent = <div className="vm-stack">
+  const pricingContent = <div className={vendorClasses("vm-stack")}>
     <h3>{t("Vendor-wide minimums and extra charges")}</h3>
     {!boot.pricing || !supports("adminUpdateVendorPricing") ? <Unavailable /> : null}
     <SettingsForm key={"pricing-" + revision} fields={[
@@ -168,17 +168,17 @@ function Workspace({ vendor }) {
         return api.savePricing(vendor.id, { ...input, minimumOrderValue: decimal(input.minimumOrderValue, t("Minimum order value")), minimumGuests: integer(input.minimumGuests, t("Minimum guests"), 1),
           extraCharges: input.extraCharges.map(charge => { if (!charge.name.trim()) throw new Error(t("Each extra charge needs a name.")); return { name: charge.name.trim(), amount: decimal(charge.amount, t("Extra charge")) }; }) }, features, reason);
       }, null, true)}>
-      {(values, update) => <div className="vm-stack vm-wide"><h3>{t("Extra charges")}</h3>{values.extraCharges.map((charge, index) => <div key={index} className="vm-slot">
+      {(values, update) => <div className={vendorClasses("vm-stack vm-wide")}><h3>{t("Extra charges")}</h3>{values.extraCharges.map((charge, index) => <div key={index} className={vendorClasses("vm-slot")}>
         <Field label="Charge name" required value={charge.name} onChange={name => update("extraCharges", values.extraCharges.map((row, i) => i === index ? { ...row, name } : row))} />
         <Field label="Amount" required type="number" min={0} step="0.01" value={charge.amount} onChange={amount => update("extraCharges", values.extraCharges.map((row, i) => i === index ? { ...row, amount } : row))} />
-        <button className="vm-button vm-secondary" type="button" onClick={() => update("extraCharges", values.extraCharges.filter((_, i) => i !== index))}>{t("Remove")}</button>
-      </div>)}<button className="vm-button vm-secondary" type="button" onClick={() => update("extraCharges", [...values.extraCharges, { name: "", amount: "" }])}>{t("Add extra charge")}</button></div>}
+        <button className={vendorClasses("vm-button vm-secondary")} type="button" onClick={() => update("extraCharges", values.extraCharges.filter((_, i) => i !== index))}>{t("Remove")}</button>
+      </div>)}<button className={vendorClasses("vm-button vm-secondary")} type="button" onClick={() => update("extraCharges", [...values.extraCharges, { name: "", amount: "" }])}>{t("Add extra charge")}</button></div>}
     </SettingsForm>
   </div>;
   if (tab === "delivery") {
     const delivery = snapshot?.deliverySettings || {};
-    content = <div className="vm-stack"><header className="vm-catalog-header"><h2>{t("Delivery settings")}</h2><p>{t("Configure how your orders are delivered to customers.")}</p></header>{!supports("updateVendorDeliverySettings") ? <Unavailable /> : null}
-      <SettingsForm key={"delivery-" + revision} className="vm-delivery-form" fields={[]} initial={{
+    content = <div className={vendorClasses("vm-stack")}><header className={vendorClasses("vm-catalog-header")}><h2>{t("Delivery settings")}</h2><p>{t("Configure how your orders are delivered to customers.")}</p></header>{!supports("updateVendorDeliverySettings") ? <Unavailable /> : null}
+      <SettingsForm key={"delivery-" + revision} className={vendorClasses("vm-delivery-form")} fields={[]} initial={{
         deliveryAvailable: Boolean(delivery.deliveryAvailable), pickupAvailable: Boolean(delivery.pickupAvailable),
         baseDeliveryFee: delivery.baseDeliveryFee ?? "", freeDeliveryOver: delivery.freeDeliveryOver ?? "", sameFeeAllDistances: Boolean(delivery.sameFeeAllDistances),
         pickupAddress: delivery.pickupAddress || "", pickupInstructions: delivery.pickupInstructions || "", minimumOrderNoticeHours: delivery.minimumOrderNoticeHours ?? 0,
@@ -201,27 +201,27 @@ function Workspace({ vendor }) {
         }, null, true)}>
         {(values, update) => <DeliveryFields values={values} update={update} snapshot={snapshot} />}
       </SettingsForm>
-      <details className="vm-delivery-extra"><summary>{t("Vendor-wide minimums and extra charges")}</summary>{pricingContent}</details>
-      <details className="vm-delivery-extra"><summary>{t("Business hours and unavailable dates")}</summary><Availability snapshot={snapshot} features={features} allowed={can("availability")} busy={busy} perform={perform} revision={revision} /></details>
+      <details className={vendorClasses("vm-delivery-extra")}><summary>{t("Vendor-wide minimums and extra charges")}</summary>{pricingContent}</details>
+      <details className={vendorClasses("vm-delivery-extra")}><summary>{t("Business hours and unavailable dates")}</summary><Availability snapshot={snapshot} features={features} allowed={can("availability")} busy={busy} perform={perform} revision={revision} /></details>
     </div>;
   }
-  if (tab === "notifications") content = <div className="vm-stack"><h2>{t("Notification preferences")}</h2>{!supports("updateVendorNotificationPreferences") ? <Unavailable /> : null}
+  if (tab === "notifications") content = <div className={vendorClasses("vm-stack")}><h2>{t("Notification preferences")}</h2>{!supports("updateVendorNotificationPreferences") ? <Unavailable /> : null}
     <SettingsForm key={"notifications-" + revision} busy={busy} disabled={!can("notifications") || !settings.notifications || !supports("updateVendorNotificationPreferences")}
       fields={notificationFields.map(([name, label]) => ({ name, label, type: "checkbox" }))}
       initial={Object.fromEntries(notificationFields.map(([name]) => [name, Boolean(settings.notifications?.[name])]))}
       onSave={input => perform(reason => api.targeted("notifications", snapshot.id, input, features, reason), null, true)} />
   </div>;
   if (tab === "orders") content = <VendorOrders vendorId={vendor.id} timeZone={snapshot?.businessSettings?.regionalPreferences?.timeZone?.value || "Europe/Oslo"} allowed={can("orders")} revision={revision} busy={busy} perform={perform} />;
-  if (tab === "account") content = <div className="vm-stack vm-account-page">
-    <header className="vm-catalog-header"><h2>{t("Vendor account")}</h2><p>{t("Manage account access and whether this vendor can receive new orders.")}</p></header>
-    <section className="vm-account-summary"><span className="vm-account-summary-icon"><ShieldCheck size={25}/></span><div><span className="vm-account-eyebrow">{t("Account status")}</span><h3>{vendor.name}</h3><p>{t("Status changes require a reason and are recorded in the activity log.")}</p></div><span className="vm-account-badge" data-status={accountStatus.toUpperCase()}><span/>{t(accountStatus)}</span></section>
-    <div className="vm-account-actions">{[
+  if (tab === "account") content = <div className={vendorClasses("vm-stack vm-account-page")}>
+    <header className={vendorClasses("vm-catalog-header")}><h2>{t("Vendor account")}</h2><p>{t("Manage account access and whether this vendor can receive new orders.")}</p></header>
+    <section className={vendorClasses("vm-account-summary")}><span className={vendorClasses("vm-account-summary-icon")}><ShieldCheck size={25}/></span><div><span className={vendorClasses("vm-account-eyebrow")}>{t("Account status")}</span><h3>{vendor.name}</h3><p>{t("Status changes require a reason and are recorded in the activity log.")}</p></div><span className={vendorClasses("vm-account-badge")} data-status={accountStatus.toUpperCase()}><span/>{t(accountStatus)}</span></section>
+    <div className={vendorClasses("vm-account-actions")}>{[
       ["ACTIVE", "Activate vendor", "Accept new orders and make the vendor available for business.", CircleCheck],
       ["SUSPENDED", "Suspend vendor", "Temporarily pause new business. Activate the account again when ready.", PauseCircle],
       ["DEACTIVATED", "Deactivate vendor", "Stop new business for this account while retaining its records.", Power],
     ].map(([status,label,description,Icon])=>{
       const current=accountStatus.toUpperCase()===status;
-      return <article className="vm-account-action-card" data-action={status} key={status}><span className="vm-account-action-icon"><Icon size={23}/></span><h3>{t(label)}</h3><p>{t(description)}</p><button className="vm-account-action-button" disabled={!can("account")||busy||current||["Pending Approval","Rejected","Changes Requested"].includes(vendor.applicationStatus)} onClick={()=>perform(async reason=>{
+      return <article className={vendorClasses("vm-account-action-card")} data-action={status} key={status}><span className={vendorClasses("vm-account-action-icon")}><Icon size={23}/></span><h3>{t(label)}</h3><p>{t(description)}</p><button className={vendorClasses("vm-account-action-button")} disabled={!can("account")||busy||current||["Pending Approval","Rejected","Changes Requested"].includes(vendor.applicationStatus)} onClick={()=>perform(async reason=>{
         const payload=await updateVendorStatusRequest(vendor.id,status,reason);
         if(payload.rawStatus!==status)throw new Error(t("The server did not confirm the requested account status."));
         if(alive.current)setAccountStatus(payload.status);
@@ -231,17 +231,17 @@ function Workspace({ vendor }) {
     <Notice>{t("Suspension and deactivation prevent new business. Existing orders, invoices and payment history must be preserved.")}</Notice>
   </div>;
   if (tab === "activity") content = <ActivityLog vendorId={vendor.id} allowed={can("activity")} revision={revision} />;
-  return <ManagementDirtyContext.Provider value={registerDirty}><div className="vm-workspace">
-    <Link className="vm-back" to={getVendorDetailPath(vendor)} onClick={async event => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); if (!saving && await discardDrafts()) navigate(getVendorDetailPath(vendor)); }}><ArrowLeft size={16} />{t("Back to vendor overview")}</Link>
-    <header className="vm-header vm-management-header"><div><h1>{vendor.name}</h1></div>
-      <button className="vm-button vm-secondary" disabled={busy} onClick={async () => { if (await discardDrafts()) { setMessage(null); setRevision(value => value + 1); } }}><RefreshCw size={16} />{t("Refresh")}</button>
+  return <ManagementDirtyContext.Provider value={registerDirty}><div className={vendorClasses("vm-workspace")}>
+    <Link className={vendorClasses("vm-back")} to={getVendorDetailPath(vendor)} onClick={async event => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); if (!saving && await discardDrafts()) navigate(getVendorDetailPath(vendor)); }}><ArrowLeft size={16} />{t("Back to vendor overview")}</Link>
+    <header className={vendorClasses("vm-header vm-management-header")}><div><h1>{vendor.name}</h1></div>
+      <button className={vendorClasses("vm-button vm-secondary")} disabled={busy} onClick={async () => { if (await discardDrafts()) { setMessage(null); setRevision(value => value + 1); } }}><RefreshCw size={16} />{t("Refresh")}</button>
     </header>
     {message ? <Notice error={message.error} onDismiss={() => setMessage(null)}>{message.text}</Notice> : null}
     {boot.errors.map((error, index) => <Notice error key={index}>{error}</Notice>)}
-    <div className="vm-layout"><nav className="vm-tabs" aria-label={t("Vendor management sections")}>{TABS.map(([key, label, Icon]) =>
-      <button key={key} className={tab === key ? "vm-tab vm-active" : "vm-tab"} aria-current={tab === key ? "page" : undefined}
+    <div className={vendorClasses("vm-layout")}><nav className={vendorClasses("vm-tabs")} aria-label={t("Vendor management sections")}>{TABS.map(([key, label, Icon]) =>
+      <button key={key} className={vendorClasses(tab === key ? "vm-tab vm-active" : "vm-tab")} aria-current={tab === key ? "page" : undefined}
         disabled={saving} onClick={async () => { if (key !== tab && await discardDrafts()) { setTab(key); setMessage(null); } }}><Icon size={18} />{t(label)}</button>)}</nav>
-      <section className="vm-panel" aria-busy={busy} key={tab}>
+      <section className={vendorClasses("vm-panel")} aria-busy={busy} key={tab}>
         {boot.pending ? <p role="status">{t("Loading vendor settings…")}</p> : content}
         {!boot.pending && !can(tab) && tab !== "activity" ? <Notice>{t("You have read-only access to this section.")}</Notice> : null}
       </section>

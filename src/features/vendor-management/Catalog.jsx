@@ -1,3 +1,4 @@
+import { vendorClasses } from "./vendorStyles.js";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Copy, ImageIcon, Pencil, Plus, Trash2 } from "lucide-react";
@@ -101,39 +102,39 @@ export default function Catalog({ vendorId, kind, allowed, productsAllowed = all
   if (sort === "oldest") rows.reverse();
   const sections = catalogSections(rows, kind, filter);
   const statusLabel = ({active:"Active",draft:"Draft",paused:"Paused"})[filter];
-  return <div className="vm-stack">
-    <div className="vm-section-header vm-catalog-header"><div><h2>{t(kind === "menus" ? "Menu Management" : "Products")}</h2><p>{t("Manage your catering packages and seasonal offerings.")}</p></div>
-      <div className="vm-actions"><button className="vm-button vm-outline-accent" disabled={!productsAllowed || busy || loading} onClick={() => setEditing({ productType: "add-on", addOnType: "INDEPENDENT" })}>{t("Create Single Product")}</button><button className="vm-button vm-outline-accent" disabled={!productsAllowed || busy || loading} onClick={() => setEditing({ productType: "add-on", addOnType: "DEPENDENT" })}><Plus size={16} />{t("Create Add-ons")}</button>{kind === "menus" ? <button className="vm-button" disabled={!allowed || busy || loading} onClick={() => setEditing({})}><Plus size={16} />{t("Create new menu")}</button> : null}</div>
+  return <div className={vendorClasses("vm-stack")}>
+    <div className={vendorClasses("vm-section-header vm-catalog-header")}><div><h2>{t(kind === "menus" ? "Menu Management" : "Products")}</h2><p>{t("Manage your catering packages and seasonal offerings.")}</p></div>
+      <div className={vendorClasses("vm-actions")}><button className={vendorClasses("vm-button vm-outline-accent")} disabled={!productsAllowed || busy || loading} onClick={() => setEditing({ productType: "add-on", addOnType: "INDEPENDENT" })}>{t("Create Single Product")}</button><button className={vendorClasses("vm-button vm-outline-accent")} disabled={!productsAllowed || busy || loading} onClick={() => setEditing({ productType: "add-on", addOnType: "DEPENDENT" })}><Plus size={16} />{t("Create Add-ons")}</button>{kind === "menus" ? <button className={vendorClasses("vm-button")} disabled={!allowed || busy || loading} onClick={() => setEditing({})}><Plus size={16} />{t("Create new menu")}</button> : null}</div>
     </div>
-    <div className="vm-catalog-toolbar"><div className="vm-filter-tabs" role="group" aria-label={t("Publication status")}>{[["all", "All"], ["active", "Active"], ["draft", "Draft"], ["paused", "Paused"], ["addons", "Add-ons"], ["single", "Single Products"]].map(([key, label]) => <button key={key} className={filter === key ? "vm-selected" : ""} aria-pressed={filter === key} onClick={() => setFilter(key)}>{t(label)}</button>)}</div><select aria-label={t("Sort items")} value={sort} onChange={event => setSort(event.target.value)}>{[["latest", "Latest"], ["oldest", "Oldest"], ["title", "Name"], ["price", "Price"]].map(([key, label]) => <option key={key} value={key}>{t(label)}</option>)}</select></div>
+    <div className={vendorClasses("vm-catalog-toolbar")}><div className={vendorClasses("vm-filter-tabs")} role="group" aria-label={t("Publication status")}>{[["all", "All"], ["active", "Active"], ["draft", "Draft"], ["paused", "Paused"], ["addons", "Add-ons"], ["single", "Single Products"]].map(([key, label]) => <button key={key} className={vendorClasses(filter === key ? "vm-selected" : "")} aria-pressed={filter === key} onClick={() => setFilter(key)}>{t(label)}</button>)}</div><select aria-label={t("Sort items")} value={sort} onChange={event => setSort(event.target.value)}>{[["latest", "Latest"], ["oldest", "Oldest"], ["title", "Name"], ["price", "Price"]].map(([key, label]) => <option key={key} value={key}>{t(label)}</option>)}</select></div>
     {!allowed ? <Notice>{t("You have read-only access to this section.")}</Notice> : null}
     {error ? <Notice error>{error}</Notice> : null}
     {loading ? <p role="status">{t("Loading…")}</p> : null}
-    {!error && !loading ? sections.map(section => <section className="vm-catalog-section vm-stack" key={section.key}>
+    {!error && !loading ? sections.map(section => <section className={vendorClasses("vm-catalog-section vm-stack")} key={section.key}>
       <h3>{statusLabel ? t(statusLabel) + " ? " : ""}{t(section.label)}</h3>
-      <div className="vm-catalog-grid">{section.items.map(row => {
+      <div className={vendorClasses("vm-catalog-grid")}>{section.items.map(row => {
       const status = String(row.status || row.menuStatus || "draft").toLowerCase();
       const rowAllowed = row.productType === "add-on" ? productsAllowed : allowed;
-      return <article className="vm-offering-card" key={row.id}>
-        <div className="vm-offering-image">
-          {(row.imageUrl || row.coverImage?.fileUrl) ? <img src={row.imageUrl || row.coverImage?.fileUrl} alt={row.title || row.name} loading="lazy" referrerPolicy="no-referrer" /> : <div className="vm-no-image"><ImageIcon size={20} /><span>{t("No image")}</span></div>}
-          <span className="vm-badge" data-status={status}>{t(status)}</span><span className="vm-badge vm-kind-badge">{t(row.productType !== "add-on" && kind === "menus" ? "Menus" : row.addOnType === "INDEPENDENT" ? "Standalone product" : "Menu add-on")}</span>
+      return <article className={vendorClasses("vm-offering-card")} key={row.id}>
+        <div className={vendorClasses("vm-offering-image")}>
+          {(row.imageUrl || row.coverImage?.fileUrl) ? <img src={row.imageUrl || row.coverImage?.fileUrl} alt={row.title || row.name} loading="lazy" referrerPolicy="no-referrer" /> : <div className={vendorClasses("vm-no-image")}><ImageIcon size={20} /><span>{t("No image")}</span></div>}
+          <span className={vendorClasses("vm-badge")} data-status={status}>{t(status)}</span><span className={vendorClasses("vm-badge vm-kind-badge")}>{t(row.productType !== "add-on" && kind === "menus" ? "Menus" : row.addOnType === "INDEPENDENT" ? "Standalone product" : "Menu add-on")}</span>
         </div>
-        <div className="vm-offering-body"><h3>{row.title || row.name}</h3><p>{row.description}</p>
-          <strong className="vm-price">{row.price?.formatted || row.price?.amount || row.priceWithTax || "—"}{row.pricingType === "per-person" ? " " + t("Per person") : ""}</strong>
-          {row.minimumGuests ? <span className="vm-guest-label">{t("Minimum guests")}: {row.minimumGuests}</span> : null}
-          <div className="vm-card-actions"><div className="vm-actions">
-            <button className="vm-card-icon" disabled={busy || loading} onClick={() => edit(row)}><Pencil size={18} /><span>{t(rowAllowed ? "Edit" : "View")}</span></button>
-            <button className="vm-card-icon" disabled={!rowAllowed || busy || loading} onClick={() => edit(row, true)}><Copy size={18} /><span>{t("Duplicate")}</span></button>
-            <button className="vm-card-icon vm-danger" disabled={!rowAllowed || busy || loading}
+        <div className={vendorClasses("vm-offering-body")}><h3>{row.title || row.name}</h3><p>{row.description}</p>
+          <strong className={vendorClasses("vm-price")}>{row.price?.formatted || row.price?.amount || row.priceWithTax || "—"}{row.pricingType === "per-person" ? " " + t("Per person") : ""}</strong>
+          {row.minimumGuests ? <span className={vendorClasses("vm-guest-label")}>{t("Minimum guests")}: {row.minimumGuests}</span> : null}
+          <div className={vendorClasses("vm-card-actions")}><div className={vendorClasses("vm-actions")}>
+            <button className={vendorClasses("vm-card-icon")} disabled={busy || loading} onClick={() => edit(row)}><Pencil size={18} /><span>{t(rowAllowed ? "Edit" : "View")}</span></button>
+            <button className={vendorClasses("vm-card-icon")} disabled={!rowAllowed || busy || loading} onClick={() => edit(row, true)}><Copy size={18} /><span>{t("Duplicate")}</span></button>
+            <button className={vendorClasses("vm-card-icon vm-danger")} disabled={!rowAllowed || busy || loading}
               onClick={() => perform(reason => api.removeProduct(row.id, vendorId, features, reason), t("Delete this item? Existing orders and invoices must be preserved."), true)}><Trash2 size={18} /><span>{t("Delete item")}</span></button>
           </div>
-          <button className="vm-publish-toggle" data-active={status === "active"} role="switch" aria-checked={status === "active"} aria-label={t(status === "active" ? "Pause this item?" : "Publish this item?")} disabled={!rowAllowed || busy || loading} onClick={() => publish(row)}>{t(status === "active" ? "active" : "Pause")}</button>
+          <button className={vendorClasses("vm-publish-toggle")} data-active={status === "active"} role="switch" aria-checked={status === "active"} aria-label={t(status === "active" ? "Pause this item?" : "Publish this item?")} disabled={!rowAllowed || busy || loading} onClick={() => publish(row)}>{t(status === "active" ? "active" : "Pause")}</button>
           </div>
         </div>
       </article>;
     })}
-      {(section.key === "menus" ? allowed : productsAllowed) ? <button type="button" className={"vm-create-card" + (!section.items.length ? " vm-create-card-empty" : "")} disabled={busy || loading} onClick={() => setEditing(section.create)}><span><Plus size={22} /></span><strong>{t(section.key === "menus" ? "Create new menu" : section.key === "addons" ? "Create Add-ons" : "Create Single Product")}</strong></button> : !section.items.length ? <p className="vm-empty">{t("No items found.")}</p> : null}
+      {(section.key === "menus" ? allowed : productsAllowed) ? <button type="button" className={vendorClasses("vm-create-card" + (!section.items.length ? " vm-create-card-empty" : ""))} disabled={busy || loading} onClick={() => setEditing(section.create)}><span><Plus size={22} /></span><strong>{t(section.key === "menus" ? "Create new menu" : section.key === "addons" ? "Create Add-ons" : "Create Single Product")}</strong></button> : !section.items.length ? <p className={vendorClasses("vm-empty")}>{t("No items found.")}</p> : null}
       </div>
     </section>) : null}
   </div>;

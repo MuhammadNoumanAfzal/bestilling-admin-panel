@@ -1,5 +1,5 @@
+import { vendorClasses } from "./vendorStyles.js";
 import Swal from "sweetalert2";
-import "./alerts.css";
 
 const managementAlert = Swal.mixin({
   background: "#fffaf6",
@@ -9,15 +9,15 @@ const managementAlert = Swal.mixin({
   reverseButtons: true,
   buttonsStyling: false,
   customClass: {
-    popup: "vm-alert",
-    title: "vm-alert-title",
-    htmlContainer: "vm-alert-content",
-    actions: "vm-alert-actions",
-    confirmButton: "vm-alert-confirm",
-    cancelButton: "vm-alert-cancel",
-    input: "vm-alert-input",
-    inputLabel: "vm-alert-label",
-    validationMessage: "vm-alert-validation",
+    popup: vendorClasses("vm-alert"),
+    title: vendorClasses("vm-alert-title"),
+    htmlContainer: vendorClasses("vm-alert-content"),
+    actions: vendorClasses("vm-alert-actions"),
+    confirmButton: vendorClasses("vm-alert-confirm"),
+    cancelButton: vendorClasses("vm-alert-cancel"),
+    input: vendorClasses("vm-alert-input"),
+    inputLabel: vendorClasses("vm-alert-label"),
+    validationMessage: vendorClasses("vm-alert-validation"),
   },
 });
 
@@ -75,7 +75,7 @@ export function showManagementSuccess(t, message) {
     showConfirmButton: false,
     timer: 3000,
     timerProgressBar: true,
-    customClass: { popup: "vm-alert vm-alert-toast", title: "vm-alert-toast-title" },
+    customClass: { popup: vendorClasses("vm-alert vm-alert-toast"), title: vendorClasses("vm-alert-toast-title") },
     didOpen: popup => {
       popup.addEventListener("mouseenter", Swal.stopTimer);
       popup.addEventListener("mouseleave", Swal.resumeTimer);

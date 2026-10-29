@@ -986,7 +986,7 @@ export default function SettingsPage() {
       />
 
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="grid flex-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid min-w-0 flex-1 basis-full gap-3 sm:basis-0 sm:grid-cols-2 xl:grid-cols-3">
           {headerSummary.map((item) => (
             <HeaderStatusCard key={item.id} {...item} />
           ))}

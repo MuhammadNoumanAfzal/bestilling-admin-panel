@@ -869,8 +869,8 @@ export default function AdminLayout() {
                 <Menu size={18} aria-label={tr("Open navigation")} />
               </button>
 
-              <div className="min-w-0 lg:hidden">
-                <div className="min-w-0 lg:hidden">
+              <div className="min-w-0 flex-1 lg:hidden">
+                <div className="min-w-0 flex-1 lg:hidden">
                   <p className="truncate text-[22px] font-bold tracking-[-0.03em] text-[#1f1711] lg:hidden">
                     {tr(meta.title)}
                   </p>
@@ -1002,7 +1002,7 @@ export default function AdminLayout() {
             </div>
           </header>
 
-          <main className="overflow-x-hidden px-3 py-4 pb-24 sm:px-6 lg:px-5 lg:py-5 lg:pb-8">
+          <main className="min-w-0 overflow-x-hidden px-3 py-4 pb-[calc(7rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-5 lg:py-5 lg:pb-8">
             {!meta.hidePageHeader && <div className="mb-5 hidden items-start justify-between gap-4 lg:flex">
               <div>
                 <h1 className="text-[34px] font-bold tracking-[-0.04em] text-[#18120f]">{tr(meta.title)}</h1>
@@ -1014,8 +1014,8 @@ export default function AdminLayout() {
           </main>
         </div>
 
-        <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-white/50 bg-white/92 px-2 py-2 shadow-[0_-12px_30px_rgba(53,34,20,0.1)] backdrop-blur-xl lg:hidden">
-          <div className="hide-scrollbar flex items-stretch gap-1 overflow-x-auto">
+        <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-white/50 bg-white/92 px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-12px_30px_rgba(53,34,20,0.1)] backdrop-blur-xl lg:hidden">
+          <div className="flex items-stretch gap-1 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {navigation.map((item) => {
               const Icon = item.icon;
               const active = isNavItemActive(item, location.pathname);
@@ -1027,7 +1027,7 @@ export default function AdminLayout() {
                   key={item.to}
                   className={() =>
                     [
-                      "flex min-w-[84px] flex-1 flex-col items-center justify-center gap-1 rounded-[16px] px-3 py-2 text-[10px] font-semibold transition",
+                      "flex min-h-[72px] w-24 shrink-0 flex-col items-center justify-start gap-1.5 rounded-[16px] px-2 py-2.5 text-center text-[11px] font-semibold leading-[14px] transition",
                       active ? "bg-[#d96834] text-white" : "text-[#6f655e] hover:bg-[#faf4ee]",
                     ].join(" ")
                   }
@@ -1041,7 +1041,7 @@ export default function AdminLayout() {
                       </span>
                     ) : null}
                   </div>
-                  <span>{tr(item.label)}</span>
+                  <span className="block w-full min-w-0 whitespace-normal break-words [overflow-wrap:anywhere]">{tr(item.label)}</span>
                 </NavLink>
               );
             })}

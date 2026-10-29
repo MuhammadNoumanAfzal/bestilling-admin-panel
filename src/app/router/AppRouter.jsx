@@ -14,6 +14,7 @@ const DashboardPage = lazy(() => import("../../features/dashboard/pages/Dashboar
 const VendorsPage = lazy(() => import("../../features/vendors/pages/VendorsPage.jsx"));
 const VendorDetailPage = lazy(() => import("../../features/vendors/pages/VendorDetailPage.jsx"));
 const VendorApplicationReviewPage = lazy(() => import("../../features/vendors/pages/VendorApplicationReviewPage.jsx"));
+const VendorManagementPage = lazy(() => import("../../features/vendor-management/VendorManagementPage.jsx"));
 const OrdersPage = lazy(() => import("../../features/orders/pages/OrdersPage.jsx"));
 const OrderDetailPage = lazy(() => import("../../features/orders/pages/OrderDetailPage.jsx"));
 const CustomersPage = lazy(() => import("../../features/customers/pages/CustomersPage.jsx"));
@@ -66,6 +67,7 @@ export default function AppRouter() {
             <Route path="/Vendors" element={<Suspense fallback={<PageLoadingFallback />}><VendorsPage /></Suspense>} />
             <Route path="/vendors/:vendorId/review" element={<Suspense fallback={<PageLoadingFallback />}><VendorApplicationReviewPage /></Suspense>} />
             <Route path="/Vendors/:vendorId/review" element={<Suspense fallback={<PageLoadingFallback />}><VendorApplicationReviewPage /></Suspense>} />
+            <Route path="/vendors/:vendorId/manage" element={<Suspense fallback={<PageLoadingFallback />}><VendorManagementPage /></Suspense>} />
             <Route path="/vendors/:vendorId" element={<Suspense fallback={<PageLoadingFallback />}><VendorDetailPage /></Suspense>} />
             <Route path="/Vendors/:vendorId" element={<Suspense fallback={<PageLoadingFallback />}><VendorDetailPage /></Suspense>} />
             <Route path="/orders" element={<Suspense fallback={<PageLoadingFallback />}><OrdersPage /></Suspense>} />

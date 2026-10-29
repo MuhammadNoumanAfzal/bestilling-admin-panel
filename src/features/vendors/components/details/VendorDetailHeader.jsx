@@ -1,5 +1,6 @@
+import { getVendorDetailPath } from "../../utils/vendorRoutes.js";
 import { vt, useVendorLanguage, vendorDate } from "../../utils/vendorTranslation.js";
-import { ArrowLeft, Calendar, Check, Copy, MapPin, UserRound, Store } from "lucide-react";
+import { ArrowLeft, Calendar, Check, Copy, MapPin, UserRound, Store, Settings2, ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -38,7 +39,7 @@ export default function VendorDetailHeader({
       await navigator.clipboard.writeText(vendor.id);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
-    } catch {}
+    } catch { /* Clipboard access can be denied by the browser. */ }
   }
 
   return (
@@ -53,13 +54,14 @@ export default function VendorDetailHeader({
             >
               <ArrowLeft size={16} />{vt("Vendor management")}</button>
 
-            <button
-              className="inline-flex items-center gap-2 self-start rounded-[10px] border border-[#efc5b1] bg-white px-4 py-2 text-[13px] font-bold text-[#d96834] transition hover:bg-[#fff2ea]"
-              onClick={() => navigate("/vendors")}
-              type="button"
-            >
-              {vt(vendor.supportContactLabel)}
-            </button>
+            <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
+              <button className="inline-flex min-h-10 items-center justify-center rounded-[10px] border border-[#eadfd6] bg-white px-4 py-2 text-[13px] font-semibold text-[#78675c] transition hover:border-[#dfbda9] hover:bg-[#fff8f3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#cf6e38]" onClick={() => navigate("/vendors")} type="button">
+                {vt(vendor.supportContactLabel)}
+              </button>
+              <button type="button" className="group inline-flex min-h-10 items-center justify-center gap-2 rounded-[10px] border border-[#c65f2d] bg-[#cf6e38] px-4 py-2.5 text-[13px] font-bold text-white shadow-[0_4px_12px_rgba(207,110,56,0.16)] transition hover:bg-[#b85a29] hover:shadow-[0_6px_16px_rgba(207,110,56,0.22)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#cf6e38]" onClick={() => navigate(getVendorDetailPath(vendor) + "/manage")}>
+                <Settings2 size={16} aria-hidden="true" />{vt("Manage vendor")}<ArrowUpRight size={15} aria-hidden="true" className="opacity-80 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </button>
+            </div>
           </div>
 
           <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">

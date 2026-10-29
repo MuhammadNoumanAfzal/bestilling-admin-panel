@@ -1,3 +1,4 @@
+import vendorManagement from "./vendorManagement.js";
 import settings from "./settings";
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
@@ -43,6 +44,10 @@ i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
   react: { useSuspense: false },
 });
+
+i18n.addResourceBundle("nb", "adminVendorManagement", vendorManagement);
+i18n.addResourceBundle("en", "adminVendorManagement", Object.fromEntries(Object.keys(vendorManagement).map(key => [key, key])));
+i18n.addResourceBundle("nb", "adminVendors", { "Manage vendor": "Administrer leverandør" }, true, true);
 
 document.documentElement.lang = initialLanguage;
 i18n.on("languageChanged", (language) => {

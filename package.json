@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "security:check": "node scripts/security-check.mjs",
-    "test:security": "node --test src/utils/safeInternalPath.test.mjs"
+    "test:security": "node --test src/utils/safeInternalPath.test.mjs",
+    "test:vendor-management": "node --test src/features/vendor-management/model.test.mjs src/features/vendor-management/client.test.mjs src/features/vendor-management/orderClient.test.mjs src/features/vendor-management/profileClient.test.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "4.3.2",

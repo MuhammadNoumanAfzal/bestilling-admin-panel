@@ -298,6 +298,7 @@ function isNavItemActive(item, pathname) {
 }
 
 function getCurrentMeta(pathname) {
+  if (/^\/vendors\/[^/]+\/manage\/?$/.test(pathname)) return {hidePageHeader:true};
   if (pathname.startsWith("/support/")) {
     return {
       title: "Support Details",

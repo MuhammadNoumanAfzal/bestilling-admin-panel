@@ -3,7 +3,7 @@ import path from "node:path";
 const errors = [];
 const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
 const lock = JSON.parse(fs.readFileSync("package-lock.json", "utf8"));
-const expected = { dev: "vite", build: "vite build", lint: "eslint .", preview: "vite preview", "security:check": "node scripts/security-check.mjs", "test:security": "node --test src/utils/safeInternalPath.test.mjs" };
+const expected = { dev: "vite", build: "vite build", lint: "eslint .", preview: "vite preview", "security:check": "node scripts/security-check.mjs", "test:security": "node --test src/utils/safeInternalPath.test.mjs", "test:vendor-management": "node --test src/features/vendor-management/model.test.mjs src/features/vendor-management/client.test.mjs src/features/vendor-management/orderClient.test.mjs src/features/vendor-management/profileClient.test.mjs" };
 for (const [name, script] of Object.entries(pkg.scripts || {})) {
   if (expected[name] !== script) errors.push("Unreviewed package script: " + name);
 }

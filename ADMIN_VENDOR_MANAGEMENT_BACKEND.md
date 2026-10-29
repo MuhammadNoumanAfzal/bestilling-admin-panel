@@ -150,3 +150,11 @@ Business/contact changes may require both updateVendorBusinessProfile and vendor
 Regional language uses vendorSettingsMutation with explicit vendorId, rather than the owner-only updateVendorRegionalPreferences API. Account information is read from the selected vendor's businessSettings; the UI does not change the authenticated administrator's password or sign-in information. Standalone business city is not exposed by the current profile input; city information remains part of Business address.
 
 Order loading now uses the vendor-filtered adminOrders list directly, including invoice references, status, customer, delivery schedule and permitted actions. It does not fan out into adminOrder detail resolvers for every list row. Pages are published progressively, requests stop paging after navigation, non-advancing pages fail explicitly, and failures offer a local retry. List delivery timestamps are displayed in the selected vendor's configured timezone.
+
+### Vendor Settings: global commission display
+
+The Settings card now reuses `adminCommissionSettings { globalCommission { rate } }`, requesting only the global rate and using the current vendor token. A read-only live request confirmed that this selection returns the configured rate (10.00 at verification). No admin credentials or other vendors' overrides are requested. Expected permission denial is isolated from session invalidation and leaves the global value unavailable rather than inventing a default.
+
+The applied rate is independently read through `me.vendor.effectiveCommissionPercentage` (currently Int). Global and applied rates must not substitute for each other; zero is valid and absent values remain unavailable. Changes to display rates never recalculate historical commissions.
+
+A dedicated vendor-authenticated query such as `vendorCommissionSettings { globalRate effectiveRate source updatedAt }` would be preferable long term. It should resolve the authenticated vendor server-side and preserve decimal precision for both values. The current frontend is connected through the existing queries and does not require that new endpoint to show the global rate.

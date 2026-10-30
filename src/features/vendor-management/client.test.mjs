@@ -161,3 +161,15 @@ test("menu writes retain native dietary tag and meal-type lists", async () => {
   assert.deepEqual(sent.dietaryTags,["2","3"]);
   assert.deepEqual(sent.foodTypes,["f1"]);
 });
+test("editing suspended vendor records does not change account status", async () => {
+  const calls = [];
+  const api = createManagementApi(async (query, variables) => {
+    calls.push({ query, variables });
+    return { vendorUpdate: { success: true, message: "Saved" } };
+  });
+  await api.profile({ id: "42", name: "Updated business" }, { mutations: {} }, "Correct business details");
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].variables.input.id, "42");
+  assert.equal(Object.hasOwn(calls[0].variables.input, "status"), false);
+  assert.doesNotMatch(calls[0].query, /updateVendorStatus/);
+});

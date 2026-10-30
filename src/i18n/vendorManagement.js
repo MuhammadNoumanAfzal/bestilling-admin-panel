@@ -1,4 +1,5 @@
 export default {
+  "You can manage this vendor's records without activating the account. Marketplace visibility and account status are controlled separately.": "Du kan administrere leverand\u00f8rens opplysninger uten \u00e5 aktivere kontoen. Synlighet p\u00e5 markedsplassen og kontostatus styres separat.",
   "Order status updated": "Ordrestatus oppdatert",
   "Closure removed": "Stengeperiode fjernet",
   "Closure updated": "Stengeperiode oppdatert",

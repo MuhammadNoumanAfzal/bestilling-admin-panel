@@ -237,6 +237,7 @@ function Workspace({ vendor }) {
       <button className={vendorClasses("vm-button vm-secondary")} disabled={busy} onClick={async () => { if (await discardDrafts()) { setMessage(null); setRevision(value => value + 1); } }}><RefreshCw size={16} />{t("Refresh")}</button>
     </header>
     {message ? <Notice error={message.error} onDismiss={() => setMessage(null)}>{message.text}</Notice> : null}
+    {["SUSPENDED", "INACTIVE", "DEACTIVATED", "REJECTED", "PENDING APPROVAL", "CHANGES REQUESTED"].includes(String(accountStatus).toUpperCase()) && <Notice>{t("You can manage this vendor's records without activating the account. Marketplace visibility and account status are controlled separately.")}</Notice>}
     {boot.errors.map((error, index) => <Notice error key={index}>{error}</Notice>)}
     <div className={vendorClasses("vm-layout")}><nav className={vendorClasses("vm-tabs")} aria-label={t("Vendor management sections")}>{TABS.map(([key, label, Icon]) =>
       <button key={key} className={vendorClasses(tab === key ? "vm-tab vm-active" : "vm-tab")} aria-current={tab === key ? "page" : undefined}

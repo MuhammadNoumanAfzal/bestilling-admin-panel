@@ -1,3 +1,4 @@
+import { getVendorManagementPath } from "../utils/vendorRoutes.js";
 import { vt, useVendorLanguage, vendorDate, vendorError, vendorMessage, vendorHtml } from "../utils/vendorTranslation.js";
 import {
   AlertTriangle,
@@ -832,6 +833,7 @@ export default function VendorApplicationReviewPage() {
             </div>
 
             <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => navigate(getVendorManagementPath(vendor))} className="inline-flex min-h-10 items-center justify-center rounded-[10px] border border-[#e5c7b3] bg-[#fff5ed] px-4 py-2.5 text-sm font-bold text-[#b6532b] transition hover:bg-[#ffeadc]">{vt("Manage records")}</button>
               {!isApprovedForUi ? (
                 <button
                   className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#d8ccc2] bg-white px-4 py-2.5 text-[14px] font-bold text-[#6a5c53]"

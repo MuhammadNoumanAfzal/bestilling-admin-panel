@@ -1,4 +1,6 @@
 export default {
+  "Manage records": "Administrer opplysninger",
+  "Manage records for {{value0}}": "Administrer opplysninger for {{value0}}",
   "Account Holder": "Kontohaver",
   "Account Number": "Kontonummer",
   "Account holder": "Kontohaver",

@@ -1,9 +1,9 @@
 import { vt, useVendorLanguage, vendorDate, vendorNumber } from "../utils/vendorTranslation.js";
 import { useEffect, useRef, useState } from "react";
 import { formatMoney } from "../../../utils/formatMoney.js";
-import { ChevronLeft, ChevronRight, ClipboardCheck, Eye, MoreVertical, Star } from "lucide-react";
+import { ChevronLeft, ChevronRight, ClipboardCheck, Eye, MoreVertical, Settings2, Star } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { getVendorDetailPath } from "../utils/vendorRoutes.js";
+import { getVendorDetailPath, getVendorManagementPath } from "../utils/vendorRoutes.js";
 
 const statusClasses = {
   Active: "bg-[#2b9e62] text-white",
@@ -246,6 +246,15 @@ export default function VendorsTable({
                           {needsReview ? <ClipboardCheck size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
                           <span>{needsReview ? vt("Review") : vt("View")}</span>
                         </button>
+                        {row.status !== "Deleted" && (
+                          <button
+                            aria-label={vt("Manage records for {{value0}}", { value0: row.name })}
+                            title={vt("Manage records")}
+                            onClick={() => navigate(getVendorManagementPath(row))}
+                            className="inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#e5c7b3] bg-[#fff5ed] px-2.5 text-xs font-semibold text-[#b6532b] transition hover:border-[#cf6e38] hover:bg-[#ffeadc] focus-visible:outline-2 focus-visible:outline-[#cf6e38]"
+                            type="button"
+                          ><Settings2 size={14} aria-hidden="true" /><span>{vt("Manage records")}</span></button>
+                        )}
                         {!needsReview ? (
                           <button
                             aria-label={vt("More actions for {{value0}}", { value0: row.name })}

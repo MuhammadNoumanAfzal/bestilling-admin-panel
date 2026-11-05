@@ -33,6 +33,7 @@ export default function NotificationsToolbar({
   searchTerm,
   statusFilter,
   unreadCount = 0,
+  markAllDisabled = false,
 }) {
   useNotificationLanguage();
   const navigate = useNavigate();
@@ -56,6 +57,7 @@ export default function NotificationsToolbar({
         <div className="flex flex-wrap items-center gap-2">
           <button
             className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#ddd2ca] bg-white px-3.5 text-[13px] font-semibold text-[#3f3530] transition hover:border-[#cf6e38]/50 hover:bg-[#fff9f5]"
+            disabled={markAllDisabled}
             onClick={onMarkAllRead}
             type="button"
           >

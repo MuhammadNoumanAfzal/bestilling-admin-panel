@@ -1,5 +1,13 @@
 export const ADMIN_DASHBOARD_OVERVIEW_QUERY = `
   query AdminDashboardOverview($input: AdminDashboardOverviewInput!) {
+    pendingQueue: adminPendingVendorApprovals(input: {status: PENDING, limit: 100}) {
+      totalItems
+      items { id vendorId vendorName avatarUrl avatarInitials type location submittedAt submittedLabel status priority canApprove canReject canMarkReviewing canMarkPending }
+    }
+    reviewingQueue: adminPendingVendorApprovals(input: {status: REVIEWING, limit: 100}) {
+      totalItems
+      items { id vendorId vendorName avatarUrl avatarInitials type location submittedAt submittedLabel status priority canApprove canReject canMarkReviewing canMarkPending }
+    }
     adminDashboardOverview(input: $input) {
       stats {
         id
@@ -82,6 +90,9 @@ export const ADMIN_UPDATE_VENDOR_APPROVAL_STATUS_MUTATION = `
       message
       approval {
         id
+        vendorId
+        vendorName
+        type
         status
         updatedAt
       }

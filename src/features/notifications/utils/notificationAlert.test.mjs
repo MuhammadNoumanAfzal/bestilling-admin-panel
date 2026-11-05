@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { selectNotificationAlert } from "./notificationAlert.js";
+const existing={id:"old",type:"ORDER_UPDATED"}, reply={id:"support-new",type:"SUPPORT_REPLY"};
+const defaults={items:[reply,existing],knownIds:new Set(["old"]),primed:true,unreadCount:2,previousUnreadCount:1,allowToast:true};
+test("new support replies alert on an enabled focus/event refresh",()=>{assert.equal(selectNotificationAlert(defaults),reply);});
+test("a new reply alerts even when total unread count stays unchanged",()=>{assert.equal(selectNotificationAlert({...defaults,unreadCount:1}),reply);});
+test("previously observed notifications are not replayed",()=>{assert.equal(selectNotificationAlert({...defaults,knownIds:new Set(["old","support-new"]),previousUnreadCount:2}),null);});
+test("notification inbox and empty feed do not open toasts",()=>{assert.equal(selectNotificationAlert({...defaults,allowToast:false}),null);assert.equal(selectNotificationAlert({...defaults,items:[]}),null);});
+test("support replies are preferred among newly received updates",()=>{assert.equal(selectNotificationAlert({...defaults,items:[{id:"order-new",type:"ORDER_UPDATED"},reply]}),reply);});

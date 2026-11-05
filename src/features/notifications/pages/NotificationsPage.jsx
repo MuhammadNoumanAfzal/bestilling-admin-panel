@@ -1,10 +1,12 @@
+import { hasNotificationFeedMismatch } from "../api/currentNotificationClient.js";
 import { safeInternalPath } from "../../../utils/safeInternalPath.js";
 import { nt, useNotificationLanguage, notificationError, notificationDialog } from "../notificationTranslation.js";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import Swal from "sweetalert2";
 import {
   archiveNotificationRequest,
+  unarchiveNotificationRequest,
   getMyNotificationsRequest,
   markAllNotificationsReadRequest,
   markNotificationReadRequest,
@@ -17,12 +19,12 @@ import NotificationsToolbar from "../components/NotificationsToolbar.jsx";
 import AdminLoadingState from "../../shared/components/AdminLoadingState.jsx";
 
 const PAGE_SIZE = 10;
-const NOTIFICATION_CACHE_PREFIX = "admin-notifications-v1:";
+const NOTIFICATION_CACHE_PREFIX = "admin-notifications-v4:";
 const NOTIFICATION_CACHE_TTL_MS = 30 * 1000;
 const notificationPageCache = new Map();
 
-function getNotificationCacheKey({ page, status }) {
-  return `${page}:${status || "ALL"}`;
+function getNotificationCacheKey({ page, status, search = "", type = "" }) {
+  return JSON.stringify([page, status || "ALL", search, type]);
 }
 
 function readNotificationCache(filters) {
@@ -106,8 +108,10 @@ function buildSummary(pageInfo) {
 export default function NotificationsPage() {
   useNotificationLanguage();
   const navigate = useNavigate();
+  const { notificationUnreadCount } = useOutletContext();
   const initialResultRef = useRef(readNotificationCache({ page: 1, status: null }));
   const [currentPage, setCurrentPage] = useState(1);
+  const [feedRevision, setFeedRevision] = useState(0);
   const [selectedNotification, setSelectedNotification] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [audienceFilter, setAudienceFilter] = useState("");
@@ -123,6 +127,18 @@ export default function NotificationsPage() {
   });
   const [isLoading, setIsLoading] = useState(!initialResultRef.current);
   const [loadError, setLoadError] = useState("");
+
+  useEffect(() => {
+    const refresh = () => { invalidateNotificationCache(); setFeedRevision((value) => value + 1); };
+    window.addEventListener("admin-notifications-updated", refresh);
+    window.addEventListener("focus", refresh);
+    const timer = window.setInterval(refresh, 15000);
+    return () => {
+      window.removeEventListener("admin-notifications-updated", refresh);
+      window.removeEventListener("focus", refresh);
+      window.clearInterval(timer);
+    };
+  }, []);
 
   const filteredRows = useMemo(() => {
     const normalizedSearch = searchTerm.trim().toLowerCase();
@@ -149,7 +165,9 @@ export default function NotificationsPage() {
     });
   }, [audienceFilter, rows, searchTerm, statusFilter, typeFilter]);
 
-  const notificationSummary = useMemo(() => buildSummary(pageInfo), [pageInfo]);
+  const feedMismatch = hasNotificationFeedMismatch({ ...pageInfo, unreadCount: notificationUnreadCount }, { status: statusFilter, search: searchTerm, type: typeFilter });
+
+  const notificationSummary = useMemo(() => buildSummary({ ...pageInfo, unreadCount: notificationUnreadCount }), [pageInfo, notificationUnreadCount]);
   const hasLocalFilters = Boolean(searchTerm.trim() || audienceFilter);
   const visibleTotalItems = hasLocalFilters ? filteredRows.length : pageInfo.totalItems;
 
@@ -164,6 +182,8 @@ export default function NotificationsPage() {
       const cacheFilters = {
         page: currentPage,
         status: statusFilter || null,
+        search: searchTerm.trim(),
+        type: typeFilter,
       };
       const cachedResult = readNotificationCache(cacheFilters);
 
@@ -198,6 +218,7 @@ export default function NotificationsPage() {
         writeNotificationCache(cacheFilters, nextResult);
         setRows(nextResult.items);
         setPageInfo(nextResult.pageInfo);
+        if (currentPage > nextResult.pageInfo.totalPages) setCurrentPage(nextResult.pageInfo.totalPages);
       } catch (error) {
         if (!isMounted) {
           return;
@@ -212,8 +233,8 @@ export default function NotificationsPage() {
             totalPages: 1,
             unreadCount: 0,
           });
-          setLoadError(error instanceof Error ? error.message : "Unable to load notifications.");
         }
+        setLoadError(error instanceof Error ? error.message : "Unable to load notifications.");
       } finally {
         if (isMounted) {
           setIsLoading(false);
@@ -226,7 +247,7 @@ export default function NotificationsPage() {
     return () => {
       isMounted = false;
     };
-  }, [currentPage, statusFilter]);
+  }, [currentPage, statusFilter, typeFilter, searchTerm, feedRevision]);
 
   function handlePageChange(nextPage) {
     const safePage = Math.min(Math.max(nextPage, 1), pageInfo.totalPages || 1);
@@ -273,6 +294,17 @@ export default function NotificationsPage() {
   async function handleViewDetails(notification) {
     const nextNotification = await markRowRead(notification);
     setSelectedNotification(nextNotification);
+  }
+
+  async function handleRestore(notification) {
+    try {
+      await unarchiveNotificationRequest(notification.id);
+      invalidateNotificationCache();
+      window.dispatchEvent(new Event("admin-notifications-updated"));
+      setSelectedNotification(null);
+    } catch (error) {
+      await Swal.fire(notificationDialog({ icon: "error", title: "Restore failed", text: notificationError(error), confirmButtonColor: "#d96834" }));
+    }
   }
 
   async function handleArchive(notification) {
@@ -405,6 +437,7 @@ export default function NotificationsPage() {
             audienceFilter={audienceFilter}
             onAudienceFilterChange={setAudienceFilter}
             onMarkAllRead={handleMarkAllRead}
+            markAllDisabled={feedMismatch || isLoading}
             onResetFilters={() => {
               setSearchTerm("");
               setAudienceFilter("");
@@ -417,7 +450,7 @@ export default function NotificationsPage() {
             searchTerm={searchTerm}
             statusFilter={statusFilter}
             typeFilter={typeFilter}
-            unreadCount={pageInfo.unreadCount}
+            unreadCount={notificationUnreadCount}
           />
 
           {loadError ? (
@@ -428,10 +461,16 @@ export default function NotificationsPage() {
 
           {isLoading ? (
             <AdminLoadingState columns={5} title={nt("Loading notifications")} description={nt("Synchronizing the latest platform activity.")} />
+          ) : feedMismatch ? (
+            <div role="status" className="px-5 py-10 text-center text-sm text-[#6f645d]">
+              <p>{nt("The server reports unread notifications but returned an empty inbox. Please try again later.")}</p>
+              <button type="button" className="mt-4 rounded-lg border px-4 py-2" onClick={() => { invalidateNotificationCache(); setFeedRevision((value) => value + 1); }}>{nt("Refresh")}</button>
+            </div>
           ) : (
             <NotificationsTable
               currentPage={currentPage}
               onArchive={handleArchive}
+              onRestore={handleRestore}
               onOpenRow={handleOpenAction}
               onPageChange={handlePageChange}
               onViewDetails={handleViewDetails}

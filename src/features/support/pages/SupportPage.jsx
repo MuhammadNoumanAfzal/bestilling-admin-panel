@@ -66,6 +66,7 @@ function getDynamicDateRangeForFilter(selectedFilter, customStart, customEnd) {
 }
 
 function buildDateFilters(timeframe, customStart, customEnd) {
+  if (timeframe === "All time") return { dateFrom: null, dateTo: null };
   const { start, end } = getDynamicDateRangeForFilter(timeframe, customStart, customEnd);
 
   return {
@@ -79,7 +80,7 @@ export default function SupportPage() {
   const { setPageHeaderAction } = useOutletContext();
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
-  const [timeframe, setTimeframe] = useState("Last 7 days");
+  const [timeframe, setTimeframe] = useState("All time");
   const [customStart, setCustomStart] = useState("");
   const [customEnd, setCustomEnd] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -318,7 +319,7 @@ export default function SupportPage() {
   useEffect(() => {
     setPageHeaderAction(
       <div className="flex items-center gap-3">
-        <DateFilterDropdown selectedFilter={timeframe} onChangeFilter={setTimeframe} startDate={customStart} endDate={customEnd} onCustomDateChange={handleCustomDateChange} />
+        <DateFilterDropdown clearFilterValue="All time" selectedFilter={timeframe} onChangeFilter={setTimeframe} startDate={customStart} endDate={customEnd} onCustomDateChange={handleCustomDateChange} />
         <Link
           to="/contact-responses"
           className="inline-flex h-[40px] items-center justify-center gap-2 rounded-[10px] border border-[#cf6e38] bg-[#cf6e38] px-4 text-[14px] font-bold text-white no-underline shadow-sm transition hover:bg-[#b85d2b] hover:border-[#b85d2b] active:scale-[0.98]"
@@ -335,6 +336,7 @@ export default function SupportPage() {
     <div className="space-y-5">
       <div className="flex justify-start sm:justify-end lg:hidden">
         <DateFilterDropdown
+          clearFilterValue="All time"
           selectedFilter={timeframe}
           onChangeFilter={setTimeframe}
           startDate={customStart}

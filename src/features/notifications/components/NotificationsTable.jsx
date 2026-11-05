@@ -1,5 +1,6 @@
+import { extractAttachmentsFromMessage } from "../utils/messageAttachments.js";
 import { nt, useNotificationLanguage, notificationDate } from "../notificationTranslation.js";
-import { Archive, Bell, ChevronLeft, ChevronRight, Eye, Mail, MessageSquareText, Smartphone } from "lucide-react";
+import { Paperclip, ExternalLink, ArchiveRestore, Archive, Bell, ChevronLeft, ChevronRight, Eye, Mail, MessageSquareText, Smartphone } from "lucide-react";
 
 const audienceClasses = {
   Customers: "bg-[#fff1e8] text-[#d46b36]",
@@ -116,6 +117,7 @@ function PaginationIconButton({ children, disabled = false, onClick }) {
 export default function NotificationsTable({
   currentPage,
   onArchive,
+  onRestore,
   onOpenRow,
   onPageChange,
   onViewDetails,
@@ -136,6 +138,7 @@ export default function NotificationsTable({
           <div className="rounded-[22px] border border-dashed border-[#ddd4cb] bg-white px-6 py-12 text-center text-[15px] font-medium text-[#6f645d]">{nt("No notifications match the current filters.")}</div>
         ) : (
           rows.map((row, index) => {
+            const parsedMessage = extractAttachmentsFromMessage(row.message);
             const isUnread = `${row.status || ""}`.toUpperCase() === "UNREAD";
 
             return (
@@ -149,15 +152,18 @@ export default function NotificationsTable({
                   <Bell size={20} />
                 </div>
 
-                <button className="min-w-0 cursor-pointer text-left" onClick={() => onOpenRow(row)} type="button">
+                <div className="min-w-0">
+                <button className="w-full min-w-0 cursor-pointer text-left" onClick={() => onOpenRow(row)} type="button">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[12px] font-semibold text-[#978d84]">{(currentPage - 1) * pageSize + index + 1}.</span>
                     <h3 className="truncate text-[15px] font-semibold text-[#1f1f1f]">{row.title}</h3>
                     <AudienceBadge audience={row.audience} />
                     <StatusBadge status={row.statusLabel || row.status} />
                   </div>
-                  <p className="mt-2 text-[13px] leading-5 text-[#6a625c]">{row.message || nt("Open this notification to review the full update.")}</p>
+                  <p className="mt-2 text-[13px] leading-5 text-[#6a625c]">{parsedMessage.message || (parsedMessage.attachments.length ? nt("Attachment") : nt("Open this notification to review the full update."))}</p>
                 </button>
+                {parsedMessage.attachments.length ? <div className="mt-3 flex flex-wrap gap-2">{parsedMessage.attachments.map((attachment, index) => <a key={attachment.id} href={attachment.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-[#ead8cb] bg-[#fff8f2] px-3 py-2 text-xs font-semibold text-[#a9552e] transition hover:border-[#ce936c] hover:bg-[#ffefe2] focus-visible:outline-2 focus-visible:outline-[#cf6e38]"><Paperclip size={14} aria-hidden="true" /><span>{nt("View attachment")}{parsedMessage.attachments.length > 1 ? " " + (index + 1) : ""}</span><ExternalLink size={12} aria-hidden="true" /></a>)}</div> : null}
+                </div>
 
                 <div className="flex items-center justify-between gap-3 sm:flex-col sm:items-end">
                   <span className="text-xs font-medium text-[#978d84]">{notificationDate(row.createdAt || row.scheduledAt)}</span>
@@ -168,7 +174,9 @@ export default function NotificationsTable({
                     {row.status !== "ARCHIVED" ? (
                       <button className="inline-flex items-center gap-1.5 rounded-full bg-[#f6f1eb] px-3 py-1.5 text-[11px] font-semibold text-[#80766d]" onClick={() => onArchive(row)} type="button">
                         <Archive size={13} />{nt("Archive")}</button>
-                    ) : null}
+                    ) : (
+                      <button className="inline-flex items-center gap-1.5 rounded-full bg-[#f6f1eb] px-3 py-1.5 text-[11px] font-semibold text-[#80766d]" onClick={() => onRestore(row)} type="button"><ArchiveRestore size={13} />{nt("Restore")}</button>
+                    )}
                   </div>
                 </div>
               </article>

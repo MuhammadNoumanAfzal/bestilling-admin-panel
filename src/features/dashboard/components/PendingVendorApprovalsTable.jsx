@@ -1,7 +1,8 @@
+import { getApprovalDetailPath } from "../api/approvalRoutes.js";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { Check, Eye, X, ArrowUpRight, LoaderCircle } from "lucide-react";
+import { Check, Eye, X, ArrowUpRight, LoaderCircle, Clock, RotateCcw } from "lucide-react";
 
 const statusClasses = {
   Pending: "bg-[#fff7e7] text-[#c8881b] border border-[#fce9c0]",
@@ -11,7 +12,7 @@ const statusClasses = {
 };
 const EMPTY_APPROVALS = [];
 
-export default function PendingVendorApprovalsTable({ approvals, onUpdateStatus, approvalActionId = "" }) {
+export default function PendingVendorApprovalsTable({ approvals, onViewDetails, onUpdateStatus, approvalActionId = "" }) {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
   const locale = i18n.language === "nb" ? "nb-NO" : "en-GB";
@@ -97,7 +98,9 @@ export default function PendingVendorApprovalsTable({ approvals, onUpdateStatus,
     <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#f4efe9] text-[#7a6d66]"><LoaderCircle size={14} className="animate-spin" /></span>
   ) : (
     <>
-      <button aria-label={t("adminDashboard.approvals.viewDetails", { defaultValue: "View details" })} className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#f4efe9] text-[#6f655e] transition hover:bg-[#e9ddd3] hover:text-[#1f1711]" onClick={() => navigate(`/vendors/${approval.vendorId}/review`)} title={t("adminDashboard.approvals.viewDetails", { defaultValue: "View details" })} type="button"><Eye size={14} /></button>
+      <button aria-label={t("adminDashboard.approvals.viewDetails", { defaultValue: "View details" })} className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#f4efe9] text-[#6f655e] transition hover:bg-[#e9ddd3] hover:text-[#1f1711]" onClick={() => onViewDetails ? onViewDetails(approval) : navigate(getApprovalDetailPath(approval))} title={t("adminDashboard.approvals.viewDetails", { defaultValue: "View details" })} type="button"><Eye size={14} /></button>
+      {approval.canMarkReviewing ? <button aria-label={t("adminDashboard.approvals.markReviewing", { defaultValue: "Mark as reviewing" })} title={t("adminDashboard.approvals.markReviewing", { defaultValue: "Mark as reviewing" })} type="button" onClick={() => handleActionClick(approval, "REVIEWING")} className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-blue-50 text-blue-700"><Clock size={14} /></button> : null}
+      {approval.canMarkPending ? <button aria-label={t("adminDashboard.approvals.markPending", { defaultValue: "Mark as pending" })} title={t("adminDashboard.approvals.markPending", { defaultValue: "Mark as pending" })} type="button" onClick={() => handleActionClick(approval, "PENDING")} className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-amber-50 text-amber-700"><RotateCcw size={14} /></button> : null}
       {approval.canApprove ? (
         <button onClick={() => handleActionClick(approval, "APPROVED")} className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#edf8f1] text-[#2b9e62] transition hover:bg-[#2b9e62] hover:text-white" title={t("adminDashboard.approvals.approveTitle")} type="button"><Check size={14} strokeWidth={2.5} /></button>
       ) : null}

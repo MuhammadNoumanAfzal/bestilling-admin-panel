@@ -1,3 +1,6 @@
+import { getAdminSupportUnreadCountRequest } from "../../features/support/api/supportApi.js";
+import { selectNotificationAlert } from "../../features/notifications/utils/notificationAlert.js";
+import { extractAttachmentsFromMessage } from "../../features/notifications/utils/messageAttachments.js";
 import { useTranslation } from "react-i18next";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
@@ -27,8 +30,8 @@ import {
 import { executeProtectedGraphqlRequest } from "../api/protectedGraphqlClient.js";
 import { getAdminDisplayName, getAdminRoleLabel } from "../../features/auth/authConfig.js";
 import {
-  getMyNotificationsRequest,
-  getMyNotificationUnreadCountRequest,
+  getNotificationBellRequest,
+  markNotificationReadRequest,
   resolveAdminNotificationTarget,
 } from "../../features/notifications/api/notificationsApi.js";
 import { useAuth } from "../../features/auth/hooks/useAuth.js";
@@ -379,7 +382,7 @@ function NavItem({ item, pathname, onNavigate, badgeCount = 0 }) {
   const tr = (text, options) => t(text, { keySeparator: false, ...options });
   const Icon = item.icon;
   const active = isNavItemActive(item, pathname);
-  const shouldShowBadge = item.label === "Notifications" && badgeCount > 0;
+  const shouldShowBadge = badgeCount > 0;
 
   return (
     <NavLink
@@ -403,7 +406,7 @@ function NavItem({ item, pathname, onNavigate, badgeCount = 0 }) {
             active ? "bg-[#c75f2e] text-white" : "bg-white/18 text-white",
           ].join(" ")}
         >
-          {badgeCount > 99 ? "99+" : badgeCount}
+          {badgeCount}
         </span>
       ) : null}
     </NavLink>
@@ -473,6 +476,7 @@ export default function AdminLayout() {
   const [globalSearchResults, setGlobalSearchResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
   const [notificationUnreadCount, setNotificationUnreadCount] = useState(0);
+  const [supportUnreadCount, setSupportUnreadCount] = useState(0);
   const [pageHeaderAction, setPageHeaderAction] = useState(null);
   const profileMenuRef = useRef(null);
   const searchRef = useRef(null);
@@ -531,22 +535,21 @@ export default function AdminLayout() {
     await Swal.fire({
       toast: true,
       position: "top-end",
-      icon: notification.type === "SUPPORT_REPLY" ? "info" : "success",
+      icon: /SUPPORT|TICKET/i.test(notification.type || notification.entityType || "") ? "info" : "success",
       title: notification.title || tr("New notification"),
-      text: notification.message || tr("You have a new unread notification."),
+      text: extractAttachmentsFromMessage(notification.message).message || tr("You have a new unread notification."),
       showConfirmButton: true,
       confirmButtonText: tr("Open"),
       timer: 6000,
       timerProgressBar: true,
       showCloseButton: true,
       closeButtonAriaLabel: tr("Close"),
-      didOpen: (toast) => {
-        toast.addEventListener("click", () => {
-          navigate(resolveAdminNotificationTarget(notification));
-        });
-      },
-    }).then((result) => {
+    }).then(async (result) => {
       if (result.isConfirmed) {
+        try {
+          await markNotificationReadRequest(notification.id);
+          window.dispatchEvent(new Event("admin-notifications-updated"));
+        } catch { /* Navigation remains available; the unread count stays unchanged. */ }
         navigate(resolveAdminNotificationTarget(notification));
       }
     });
@@ -659,53 +662,32 @@ export default function AdminLayout() {
 
   useEffect(() => {
     let isMounted = true;
+    let latestRequest = 0;
 
-    async function syncNotifications({ allowToast = false } = {}) {
+    async function syncNotifications({ allowToast = location.pathname !== "/notifications" } = {}) {
+      const requestId = ++latestRequest;
       try {
-        const [count, unreadResult] = await Promise.all([
-          getMyNotificationUnreadCountRequest(),
-          getMyNotificationsRequest({
-            page: 1,
-            pageSize: 5,
-            status: "UNREAD",
-            type: null,
-          }),
-        ]);
-
-        if (!isMounted) {
-          return;
-        }
+        const { unreadCount: count, items: unreadItems } = await getNotificationBellRequest();
+        if (!isMounted || requestId !== latestRequest) return;
 
         setNotificationUnreadCount(count);
 
-        const unreadItems = unreadResult.items || [];
-        const latestIds = new Set(unreadItems.map((item) => item.id));
-        const newUnreadItems = unreadItems.filter(
-          (item) => !knownUnreadNotificationIdsRef.current.has(item.id),
-        );
-        const hasUnreadIncrease = count > previousUnreadCountRef.current;
-        const latestNotification = newUnreadItems[0] || unreadItems[0] || null;
-
-        if (allowToast && latestNotification) {
-          const shouldShowPrimedToast =
-            !hasPrimedNotificationsRef.current &&
-            count > 0 &&
-            location.pathname !== "/notifications";
-          const shouldShowUpdateToast =
-            hasPrimedNotificationsRef.current && (newUnreadItems.length > 0 || hasUnreadIncrease);
-
-          if (shouldShowPrimedToast || shouldShowUpdateToast) {
-            await showNotificationToast(latestNotification);
-          }
-        }
-
-        knownUnreadNotificationIdsRef.current = latestIds;
+        const alert = selectNotificationAlert({
+          items: unreadItems,
+          knownIds: knownUnreadNotificationIdsRef.current,
+          primed: hasPrimedNotificationsRef.current,
+          unreadCount: count,
+          previousUnreadCount: previousUnreadCountRef.current,
+          allowToast,
+        });
+        // Commit the observed snapshot before awaiting the toast so focus/poll
+        // refreshes cannot consume a new alert silently or replay the same one.
+        knownUnreadNotificationIdsRef.current = new Set(unreadItems.map(item => item.id));
         hasPrimedNotificationsRef.current = true;
         previousUnreadCountRef.current = count;
+        if (alert) await showNotificationToast(alert);
       } catch {
-        if (isMounted) {
-          setNotificationUnreadCount(0);
-        }
+        // Preserve the last verified count during temporary network failures.
       }
     }
 
@@ -715,6 +697,7 @@ export default function AdminLayout() {
 
     syncNotifications();
     window.addEventListener("admin-notifications-updated", handleNotificationsUpdated);
+    window.addEventListener("focus", handleNotificationsUpdated);
     const intervalId = window.setInterval(() => {
       syncNotifications({ allowToast: location.pathname !== "/notifications" });
     }, 15000);
@@ -722,9 +705,25 @@ export default function AdminLayout() {
     return () => {
       isMounted = false;
       window.removeEventListener("admin-notifications-updated", handleNotificationsUpdated);
+      window.removeEventListener("focus", handleNotificationsUpdated);
       window.clearInterval(intervalId);
     };
   }, [location.pathname, i18n.language]);
+
+  useEffect(() => {
+    let active=true,latest=0;
+    async function refresh() {
+      if(document.visibilityState!=="visible")return;
+      const request=++latest;
+      try { const count=await getAdminSupportUnreadCountRequest(); if(active && request===latest)setSupportUnreadCount(count); }
+      catch { /* Preserve the last known count on temporary failures. */ }
+    }
+    void refresh();
+    const timer=window.setInterval(refresh,15000);
+    window.addEventListener("focus",refresh);
+    window.addEventListener("admin-support-tickets-updated",refresh);
+    return()=>{active=false;window.clearInterval(timer);window.removeEventListener("focus",refresh);window.removeEventListener("admin-support-tickets-updated",refresh);};
+  }, [location.pathname]);
 
   useEffect(() => {
     setIsMobileNavOpen(false);
@@ -836,7 +835,7 @@ export default function AdminLayout() {
             <nav className="space-y-2">
               {navigation.map((item) => (
                 <NavItem
-                  badgeCount={notificationUnreadCount}
+                  badgeCount={item.to === "/notifications" ? notificationUnreadCount : item.to === "/support" ? supportUnreadCount : 0}
                   item={item}
                   key={item.to}
                   onNavigate={() => setIsMobileNavOpen(false)}
@@ -916,7 +915,7 @@ export default function AdminLayout() {
                   <Bell size={16} />
                   {notificationUnreadCount > 0 ? (
                     <span className="absolute right-1.5 top-1.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#cf6e38] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
-                      {notificationUnreadCount > 99 ? "99+" : notificationUnreadCount}
+                      {notificationUnreadCount}
                     </span>
                   ) : null}
                 </button>
@@ -1010,7 +1009,7 @@ export default function AdminLayout() {
               </div>
               {pageHeaderAction ? <div className="shrink-0">{pageHeaderAction}</div> : null}
             </div>}
-            <Outlet context={{ setPageHeaderAction }} />
+            <Outlet context={{ setPageHeaderAction, notificationUnreadCount }} />
           </main>
         </div>
 
@@ -1019,8 +1018,8 @@ export default function AdminLayout() {
             {navigation.map((item) => {
               const Icon = item.icon;
               const active = isNavItemActive(item, location.pathname);
-              const shouldShowBadge =
-                item.label === "Notifications" && notificationUnreadCount > 0;
+              const badgeCount = item.to === "/notifications" ? notificationUnreadCount : item.to === "/support" ? supportUnreadCount : 0;
+              const shouldShowBadge = badgeCount > 0;
 
               return (
                 <NavLink
@@ -1037,7 +1036,7 @@ export default function AdminLayout() {
                     <Icon size={16} />
                     {shouldShowBadge ? (
                       <span className="absolute -right-3 -top-2 inline-flex min-w-[16px] items-center justify-center rounded-full bg-white px-1 py-0.5 text-[8px] font-bold leading-none text-[#d96834]">
-                        {notificationUnreadCount > 99 ? "99+" : notificationUnreadCount}
+                        {badgeCount}
                       </span>
                     ) : null}
                   </div>

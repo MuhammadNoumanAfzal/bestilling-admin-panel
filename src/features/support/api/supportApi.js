@@ -1,3 +1,4 @@
+import { countUnreadSupportMessages } from "./supportUnreadCount.js";
 import { executeProtectedGraphqlRequest } from "../../../app/api/protectedGraphqlClient.js";
 import {
   ADD_SUPPORT_INTERNAL_NOTE_MUTATION,
@@ -484,4 +485,13 @@ export async function finalizeSupportAttachmentRequest(assetKey) {
     mimeType: result.attachment.mimeType ?? "",
     size: result.attachment.size ?? 0,
   };
+}
+
+export async function getAdminSupportUnreadCountRequest() {
+ // Use the same API, sort and read-marker normalization as the ticket table.
+ // Include every page; a navigation badge must not be the current page count.
+ return countUnreadSupportMessages(page => getAdminSupportTicketsRequest({
+  page, pageSize: 100, search: null, status: null, userType: null,
+  dateFrom: null, dateTo: null, sortBy: "updatedAt", sortOrder: "DESC",
+ }));
 }

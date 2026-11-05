@@ -1,4 +1,8 @@
 export default {
+  "View attachment": "Vis vedlegg",
+  "Restore": "Gjenopprett",
+  "Restore failed": "Kunne ikke gjenopprette",
+  "The server reports unread notifications but returned an empty inbox. Please try again later.": "Serveren melder om uleste varsler, men returnerte en tom innboks. Pr?v igjen senere.",
   "All User": "Alle brukere",
   "Customers": "Kunder",
   "Vendors": "Leverandører",

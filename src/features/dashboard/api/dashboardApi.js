@@ -1,3 +1,4 @@
+import { mergeApprovalQueues } from "./approvalQueue.js";
 import i18n from "../../../i18n";
 import { executeProtectedGraphqlRequest } from "../../../app/api/protectedGraphqlClient.js";
 import { formatMoney } from "../../../utils/formatMoney.js";
@@ -86,6 +87,7 @@ export async function getAdminDashboardOverviewRequest(filters) {
     throw new Error(tr("api.loadOverviewError"));
   }
 
+  const approvalQueue = mergeApprovalQueues(data.pendingQueue, data.reviewingQueue);
   const topPerformingVendors = Array.isArray(overview?.topPerformingVendors) ? overview.topPerformingVendors : [];
 
   return {
@@ -93,10 +95,10 @@ export async function getAdminDashboardOverviewRequest(filters) {
       ? overview.stats.map((item) => ({
           id: `${item?.id ?? ""}`.trim().toUpperCase(),
           title: item?.title || tr("common.metric"),
-          value: item?.currency || `${item?.id ?? ""}`.toUpperCase() === "REVENUE"
+          value: String(item?.id || "").toUpperCase() === "PENDING_APPROVALS" ? String(approvalQueue.total) : item?.currency || `${item?.id ?? ""}`.toUpperCase() === "REVENUE"
             ? formatMoney(item?.rawValue ?? item?.value)
             : item?.value || "0",
-          rawValue: Number(item?.rawValue ?? 0),
+          rawValue: String(item?.id || "").toUpperCase() === "PENDING_APPROVALS" ? approvalQueue.total : Number(item?.rawValue ?? 0),
           currency: item?.currency || "",
           note: item?.note || "",
           trend: normalizeTrend(item?.trend),
@@ -131,9 +133,10 @@ export async function getAdminDashboardOverviewRequest(filters) {
       totalRevenue: Number(vendor?.totalRevenue ?? 0),
       completionRate: Number(vendor?.completionRate ?? 0),
     })),
-    approvals: Array.isArray(overview?.approvals)
-      ? overview.approvals.map((approval) => ({
+    approvals: Array.isArray(approvalQueue.items)
+      ? approvalQueue.items.map((approval) => ({
           id: approval?.id || "",
+          queueRecord: Boolean(approval?.queueRecord),
           vendorId: approval?.vendorId || "",
           vendorName: approval?.vendorName || tr("api.unknownVendor"),
           avatarUrl: approval?.avatarUrl || "",
@@ -147,6 +150,8 @@ export async function getAdminDashboardOverviewRequest(filters) {
           priority: approval?.priority || tr("common.normal"),
           canApprove: Boolean(approval?.canApprove),
           canReject: Boolean(approval?.canReject),
+          canMarkReviewing: Boolean(approval?.canMarkReviewing),
+          canMarkPending: Boolean(approval?.canMarkPending),
         }))
       : [],
     quickActions: Array.isArray(overview?.quickActions)

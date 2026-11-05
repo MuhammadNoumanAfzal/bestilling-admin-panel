@@ -1,15 +1,10 @@
+import { createCurrentNotificationClient } from "./currentNotificationClient.js";
 import { executeProtectedGraphqlRequest } from "../../../app/api/protectedGraphqlClient.js";
-import { getAdminSupportTicketsRequest } from "../../support/api/supportApi.js";
 import {
-  ADMIN_ORDER_NOTIFICATIONS_QUERY,
   CREATE_ADMIN_NOTIFICATION_MUTATION,
-  ADMIN_FINANCE_NOTIFICATIONS_QUERY,
   FINANCE_NOTIFICATION_DETAIL_QUERY,
-  MARK_ALL_FINANCE_NOTIFICATIONS_READ_MUTATION,
-  MARK_FINANCE_NOTIFICATION_READ_MUTATION,
 } from "./notificationsQueries.js";
 
-const ADMIN_FINANCE_AUDIENCE = "ADMIN";
 
 export async function createAdminNotificationRequest(input) {
   const data = await executeProtectedGraphqlRequest(CREATE_ADMIN_NOTIFICATION_MUTATION, { input });
@@ -158,41 +153,8 @@ function formatStatusLabel(item) {
   return "Unread";
 }
 
-function deriveChannels(item) {
+function deriveChannels() {
   return ["in-app"];
-}
-
-function sortNotificationsByCreatedAtDesc(items) {
-  return [...items].sort((left, right) => {
-    const leftTime = new Date(left?.createdAt || 0).getTime();
-    const rightTime = new Date(right?.createdAt || 0).getTime();
-    return rightTime - leftTime;
-  });
-}
-
-function getNotificationDedupKey(item) {
-  const entityType = String(item?.entityType || item?.metadata?.type || "").trim().toUpperCase();
-  const entityId = String(item?.entityId || item?.orderId || item?.payoutId || item?.invoiceId || "").trim();
-  const createdAt = String(item?.createdAt || "").trim();
-  const title = String(item?.title || "").trim().toLowerCase();
-  const message = String(item?.message || "").trim().toLowerCase();
-
-  return [entityType, entityId, createdAt, title, message].join("|");
-}
-
-function dedupeNotifications(items = []) {
-  const seenKeys = new Set();
-
-  return items.filter((item) => {
-    const key = getNotificationDedupKey(item);
-
-    if (seenKeys.has(key)) {
-      return false;
-    }
-
-    seenKeys.add(key);
-    return true;
-  });
 }
 
 function formatRelativeTime(value) {
@@ -412,352 +374,45 @@ function normalizeNotification(item) {
   };
 }
 
-function getSupportNotificationId(ticketId) {
-  return `support-ticket-${ticketId}`;
-}
-
 function isSupportNotificationId(id) {
   return String(id || "").startsWith("support-ticket-");
 }
 
-function isOrderNotification(notificationOrId) {
-  if (typeof notificationOrId === "string") {
-    return String(notificationOrId).startsWith("order-");
-  }
-
-  return String(notificationOrId?.entityType || "").toUpperCase() === "ORDER";
-}
-
-function normalizeSupportNotification(item) {
-  const unreadCount = Number(item?.unreadAdminCount || 0) || 0;
-  const requesterType = String(item?.requester?.type || item?.type || "").toUpperCase();
-  const audience = requesterType === "VENDOR" ? "Vendors" : "Customers";
-  const createdAt = item?.lastMessageAt || item?.updatedAt || item?.createdAt || "";
-  const requesterName = item?.requester?.fullName || item?.user || "Support requester";
-  const subject = item?.subject || "Support ticket";
-
+function normalizeCurrentNotification(node) {
+  if (!node?.id) return null;
+  const item = normalizeNotification(node);
+  const entity = node.entity || {};
   return {
-    id: getSupportNotificationId(item?.id),
-    title: unreadCount > 1 ? `${unreadCount} unread support messages` : "New support response",
-    subject,
-    message: `${requesterName}: ${subject}`,
-    code: "SUPPORT_REPLY",
-    type: "SUPPORT_REPLY",
-    typeLabel: "Support Reply",
-    status: "UNREAD",
-    statusLabel: "Unread",
-    createdAt,
-    createdAtDisplay: formatDisplayDate(createdAt),
-    readAt: "",
-    readAtDisplay: "",
-    scheduledAt: formatDisplayDate(createdAt),
-    audience,
-    channels: ["in-app"],
-    sendEmail: false,
-    sendPush: false,
-    sendInApp: true,
-    sentBy: requesterName,
-    actionUrl: `/support/${encodeURIComponent(item?.id || "")}`,
-    entityId: item?.id || "",
-    entityType: "SUPPORT_TICKET",
-    entityCode: item?.id || "",
-    priority: "high",
-    audienceType: requesterType || "ADMIN",
-    audienceId: "",
-    actorType: requesterType,
-    actorId: item?.requester?.id || "",
-    isRead: false,
-    isArchived: false,
-    metadata: {
-      supportTicketId: item?.id || "",
-      unreadAdminCount: unreadCount,
-      requesterType,
-      type: "SUPPORT_REPLY",
-    },
-    rawMetadata: "",
-    timeLabel: formatRelativeTime(createdAt),
-    note: "",
-    rejectionReason: "",
-    receiptUrl: "",
-    transferReference: "",
-    paymentDate: "",
-    invoiceId: "",
-    orderId: "",
-    payoutId: "",
-    paymentStatus: "",
-    settlementStatus: "",
-    payoutStatus: "",
-    notificationSource: "support",
+    ...item,
+    title: node.title, subject: node.emailSubject || node.title, message: node.message,
+    archivedAt: node.archivedAt || "", sentAt: node.sentAt || "", role: node.role || "",
+    deliveries: node.deliveries || [],
+    channels: [...new Set(["in-app", ...(node.deliveries || []).map(item => String(item.channel || "").toLowerCase().replace("in_app", "in-app")).filter(Boolean)])],
+    entityId: entity.entityId || "", entityType: entity.entityType || "", entityCode: entity.entityCode || "",
+    actionUrl: entity.actionUrl || "",
+    sentBy: node.actorName || "Go Catering",
+    isArchived: Boolean(node.isArchived),
+    status: node.isArchived ? "ARCHIVED" : node.isRead ? "READ" : "UNREAD",
+    statusLabel: node.isArchived ? "Archived" : node.isRead ? "Read" : "Unread",
+    readAt: node.readAt || "", readAtDisplay: formatDisplayDate(node.readAt),
+    priority: String(node.priority || "NORMAL").toLowerCase(),
+    metadata: node.metadata || {}, rawMetadata: node.metadata ? JSON.stringify(node.metadata, null, 2) : "",
   };
 }
-function normalizeOrderNotification(item) {
-  const statusLabel = formatStatusLabel(item);
-  const typeLabel = formatTypeLabel(item?.type || "NEW_ORDER_PLACED");
-
-  return {
-    id: item?.id ?? "",
-    title: item?.title ?? "Order notification",
-    subject: item?.title ?? "Order notification",
-    message: String(item?.message || "").trim() || "A new order requires admin attention.",
-    code: item?.type ?? "NEW_ORDER_PLACED",
-    type: item?.type ?? "NEW_ORDER_PLACED",
-    typeLabel,
-    status: statusLabel.toUpperCase(),
-    statusLabel,
-    createdAt: item?.createdAt ?? "",
-    createdAtDisplay: formatDisplayDate(item?.createdAt),
-    readAt: "",
-    readAtDisplay: item?.isRead ? "Opened in app" : "",
-    scheduledAt: formatDisplayDate(item?.createdAt),
-    audience: formatAudienceLabel(item?.audience || "ADMIN"),
-    channels: deriveChannels(item),
-    sendEmail: false,
-    sendPush: false,
-    sendInApp: true,
-    sentBy: item?.actorName || "Order system",
-    actionUrl: item?.orderId ? `/orders/${encodeURIComponent(item.orderId)}` : "/orders",
-    entityId: item?.orderId || "",
-    entityType: "ORDER",
-    entityCode: item?.orderId || "",
-    priority: item?.isRead ? "normal" : "high",
-    audienceType: item?.audience ?? "ADMIN",
-    audienceId: "",
-    actorType: item?.actorType ?? "",
-    actorId: item?.actorId ?? "",
-    isRead: Boolean(item?.isRead),
-    isArchived: false,
-    metadata: {
-      orderId: item?.orderId || "",
-      actorType: item?.actorType || "",
-      actorId: item?.actorId || "",
-      actorName: item?.actorName || "",
-      audience: item?.audience || "ADMIN",
-      type: item?.type || "NEW_ORDER_PLACED",
-    },
-    rawMetadata: "",
-    timeLabel: formatRelativeTime(item?.createdAt),
-    note: "",
-    rejectionReason: "",
-    receiptUrl: "",
-    transferReference: "",
-    paymentDate: "",
-    invoiceId: "",
-    orderId: item?.orderId || "",
-    payoutId: "",
-    paymentStatus: "",
-    settlementStatus: "",
-    payoutStatus: "",
-  };
-}
-
-async function fetchAdminFinanceNotifications({ first = 50, status = null } = {}) {
-  const data = await executeProtectedGraphqlRequest(ADMIN_FINANCE_NOTIFICATIONS_QUERY, {
-    first,
-    status,
-  });
-
-  return data?.adminFinanceNotifications || {
-    edges: [],
-    unreadCount: 0,
-    totalCount: 0,
-  };
-}
-
-async function fetchAdminSupportNotifications({ first = 50, status = null } = {}) {
-  if (status === "READ") {
-    return {
-      items: [],
-      unreadCount: 0,
-      totalCount: 0,
-    };
-  }
-
-  const result = await getAdminSupportTicketsRequest({
-    search: null,
-    status: null,
-    userType: null,
-    dateFrom: null,
-    dateTo: null,
-    page: 1,
-    pageSize: Math.max(first, 25),
-    sortBy: "updatedAt",
-    sortOrder: "DESC",
-  });
-  const unreadTickets = (result.items || []).filter(
-    (item) => Number(item?.unreadAdminCount || 0) > 0,
-  );
-  const items = unreadTickets.slice(0, first).map(normalizeSupportNotification);
-  const unreadCount = unreadTickets.reduce(
-    (sum, item) => sum + (Number(item?.unreadAdminCount || 0) || 0),
-    0,
-  );
-
-  return {
-    items,
-    unreadCount,
-    totalCount: unreadTickets.length,
-  };
-}
-async function fetchAdminOrderNotifications({ first = 50, status = null } = {}) {
-  const data = await executeProtectedGraphqlRequest(ADMIN_ORDER_NOTIFICATIONS_QUERY, {
-    first,
-    status,
-  });
-
-  return data?.adminOrderNotifications || {
-    edges: [],
-    unreadCount: 0,
-    totalCount: 0,
-  };
-}
-
-async function fetchCombinedAdminNotifications({ first = 50, status = null } = {}) {
-  const [financeConnection, orderConnection, supportConnection] = await Promise.all([
-    fetchAdminFinanceNotifications({ first, status }),
-    fetchAdminOrderNotifications({ first, status }).catch(() => ({
-      edges: [],
-      unreadCount: 0,
-      totalCount: 0,
-    })),
-    fetchAdminSupportNotifications({ first, status }).catch(() => ({
-      items: [],
-      unreadCount: 0,
-      totalCount: 0,
-    })),
-  ]);
-
-  const financeItems = Array.isArray(financeConnection?.edges)
-    ? financeConnection.edges.map((edge) => normalizeNotification(edge?.node)).filter(Boolean)
-    : [];
-  const orderItems = Array.isArray(orderConnection?.edges)
-    ? orderConnection.edges.map((edge) => normalizeOrderNotification(edge?.node)).filter(Boolean)
-    : [];
-  const supportItems = Array.isArray(supportConnection?.items) ? supportConnection.items : [];
-  const dedupedItems = dedupeNotifications([...financeItems, ...orderItems, ...supportItems]);
-  const items = sortNotificationsByCreatedAtDesc(dedupedItems);
-  const unreadCount = Math.max(
-    items.filter((item) => !item.isRead && !item.isArchived).length,
-    Number(financeConnection?.unreadCount || 0) + Number(orderConnection?.unreadCount || 0) + Number(supportConnection?.unreadCount || 0),
-  );
-  const totalCount = Math.max(
-    items.length,
-    Number(financeConnection?.totalCount || 0) + Number(orderConnection?.totalCount || 0) + Number(supportConnection?.totalCount || 0),
-  );
-
-  return {
-    items,
-    unreadCount,
-    totalCount,
-  };
-}
-
-export async function getMyNotificationsRequest({ page, pageSize, status } = {}) {
-  const safePage = Math.max(1, page || 1);
-  const safePageSize = Math.max(1, pageSize || 10);
-  const connection = await fetchCombinedAdminNotifications({
-    // Fetch only the rows required to build the requested combined page.
-    first: safePage * safePageSize,
-    status: status === "UNREAD" ? "UNREAD" : status === "READ" ? "READ" : null,
-  });
-  const allItems = Array.isArray(connection?.items) ? connection.items : [];
-  const totalItems = Number(connection?.totalCount ?? allItems.length) || 0;
-  const startIndex = (safePage - 1) * safePageSize;
-  const items = allItems.slice(startIndex, startIndex + safePageSize);
-
-  return {
-    items,
-    pageInfo: {
-      page: safePage,
-      pageSize: safePageSize,
-      totalItems,
-      totalPages: Math.max(1, Math.ceil(Math.max(totalItems, allItems.length) / safePageSize)),
-      unreadCount: Number(connection?.unreadCount ?? 0) || 0,
-    },
-  };
-}
-
-export async function getMyNotificationUnreadCountRequest() {
-  const connection = await fetchCombinedAdminNotifications({ first: 1 });
-  return Number(connection?.unreadCount ?? 0) || 0;
-}
-
-export async function getNotificationBellRequest() {
-  const connection = await fetchCombinedAdminNotifications({ first: 5 });
-
-  return {
-    unreadCount: Number(connection?.unreadCount ?? 0) || 0,
-    items: Array.isArray(connection?.items) ? connection.items.slice(0, 5) : [],
-  };
-}
-
+const currentNotifications = createCurrentNotificationClient(executeProtectedGraphqlRequest, normalizeCurrentNotification);
+export const getMyNotificationsRequest = currentNotifications.list;
+export const getMyNotificationUnreadCountRequest = currentNotifications.unreadCount;
+export const getNotificationBellRequest = currentNotifications.bell;
+export const markNotificationReadRequest = currentNotifications.markRead;
+export const markAllNotificationsReadRequest = currentNotifications.markAllRead;
 export async function getNotificationCountsRequest() {
-  const connection = await fetchCombinedAdminNotifications({ first: 1 });
-  return {
-    total: Number(connection?.totalCount ?? 0) || 0,
-    unread: Number(connection?.unreadCount ?? 0) || 0,
-    archived: 0,
-    highPriority: Number(connection?.unreadCount ?? 0) || 0,
-  };
+  const result = await currentNotifications.list({ pageSize: 1 });
+  return { ...result.counts, unread: result.pageInfo.unreadCount };
 }
 
-export async function markNotificationReadRequest(id, notification = null) {
-  if (isSupportNotificationId(id) || isOrderNotification(notification)) {
-    return {
-      id,
-      status: "READ",
-      statusLabel: "Read",
-      isRead: true,
-      readAt: "",
-      readAtDisplay: "Opened in app",
-    };
-  }
+export const archiveNotificationRequest = currentNotifications.archive;
 
-  const data = await executeProtectedGraphqlRequest(MARK_FINANCE_NOTIFICATION_READ_MUTATION, {
-    id,
-  });
-  const result = data?.markFinanceNotificationRead;
-  const readNotification = result?.notification;
-
-  if (!result?.success || !readNotification?.id) {
-    throw new Error(result?.message || "Unable to mark notification as read.");
-  }
-
-  return {
-    id: readNotification.id,
-    status: "READ",
-    statusLabel: "Read",
-    isRead: true,
-    readAt: "",
-    readAtDisplay: "Opened in app",
-  };
-}
-
-export async function markAllNotificationsReadRequest() {
-  const data = await executeProtectedGraphqlRequest(
-    MARK_ALL_FINANCE_NOTIFICATIONS_READ_MUTATION,
-    {
-      audience: ADMIN_FINANCE_AUDIENCE,
-    },
-  );
-  const result = data?.markAllFinanceNotificationsRead;
-
-  if (!result?.success) {
-    throw new Error(result?.message || "Unable to mark notifications as read.");
-  }
-
-  return {
-    count: 0,
-    message: result?.message || "Notifications marked as read.",
-  };
-}
-
-export async function archiveNotificationRequest() {
-  throw new Error("Finance notifications cannot be archived.");
-}
-
-export async function unarchiveNotificationRequest() {
-  throw new Error("Finance notifications cannot be unarchived.");
-}
+export const unarchiveNotificationRequest = currentNotifications.unarchive;
 
 export async function getFinanceNotificationDetailRequest(id) {
   const data = await executeProtectedGraphqlRequest(FINANCE_NOTIFICATION_DETAIL_QUERY, { id });

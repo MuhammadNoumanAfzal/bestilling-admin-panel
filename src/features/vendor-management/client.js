@@ -79,7 +79,21 @@ export function createManagementApi(request) {
     async options() { return request(Q.TAXONOMY_QUERY, {}); },
     async pricing(vendorId, supported) {
       if (!supported.queryNames?.includes("adminVendorPricing")) return null;
-      return (await request("query AdminVendorPricing($vendorId: ID!) { adminVendorPricing(vendorId: $vendorId) { currency minimumOrderValue minimumGuests extraCharges {name amount} } }", { vendorId })).adminVendorPricing;
+      try {
+        return (await request("query AdminVendorPricing($vendorId: ID!) { adminVendorPricing(vendorId: $vendorId) { currency minimumOrderValue minimumGuests extraCharges {name amount} } }", { vendorId })).adminVendorPricing;
+      } catch (error) {
+        // Older resolvers return integer zero to a Decimal serializer. Recover
+        // only that explicitly reported value, never a missing/forbidden price.
+        const failures = error?.graphqlErrors;
+        const confirmedZeroMinimum = !error?.isAuthenticationError && !error?.isAuthorizationError &&
+          Array.isArray(failures) && failures.length > 0 && failures.every(failure =>
+            JSON.stringify(failure.path) === JSON.stringify(["adminVendorPricing", "minimumOrderValue"]) &&
+            /^Received not compatible Decimal ["']0(?:\.0+)?["']$/.test(failure.message || ""));
+        if (!confirmedZeroMinimum) throw error;
+        const metadata = (await request("query AdminVendorPricingZeroCompatibility($vendorId: ID!) { adminVendorPricing(vendorId: $vendorId) { currency minimumGuests extraCharges {name amount} } }", { vendorId })).adminVendorPricing;
+        if (!metadata || !metadata.currency || !Number.isSafeInteger(metadata.minimumGuests) || !Array.isArray(metadata.extraCharges)) throw error;
+        return { ...metadata, minimumOrderValue: "0.00" };
+      }
     },
     async savePricing(vendorId, input, supported, reason) {
       if (!supported.mutations.adminUpdateVendorPricing?.includes("vendorId")) throw new Error("Vendor-wide pricing needs backend support.");

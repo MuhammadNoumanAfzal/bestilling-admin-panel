@@ -1,3 +1,5 @@
+import ProfileChangeReviewModal from "../components/ProfileChangeReviewModal.jsx";
+import { getApprovalDetailPath } from "../api/approvalRoutes.js";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useOutletContext } from "react-router-dom";
@@ -72,6 +74,7 @@ export default function DashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [approvalActionId, setApprovalActionId] = useState("");
+  const [profileApproval, setProfileApproval] = useState(null);
 
   const dateRange = useMemo(
     () => getDateRangeForFilter(timeframe, customStart, customEnd),
@@ -144,7 +147,7 @@ export default function DashboardPage() {
         navigate("/customers");
         break;
       case "PENDING_APPROVALS":
-        navigate("/vendors?tab=Pending%20Approval");
+        document.getElementById("pending-approvals")?.scrollIntoView({ behavior: "smooth", block: "start" });
         break;
       case "OPEN_SUPPORT":
         navigate("/support");
@@ -183,7 +186,9 @@ export default function DashboardPage() {
       setApprovalActionId(approval.id);
 
       let response;
-      if (nextStatus === "APPROVED") {
+      if (approval.queueRecord) {
+        response = await updateVendorApprovalStatusRequest({ approvalId: approval.id, status: String(nextStatus).toUpperCase(), ...(rejectionReason ? { reason: rejectionReason } : {}) });
+      } else if (nextStatus === "APPROVED") {
         response = await approveVendorApplicationRequest(approval.id, {});
       } else if (nextStatus === "REJECTED") {
         response = await rejectVendorApplicationRequest(approval.id, {
@@ -227,6 +232,9 @@ export default function DashboardPage() {
             : item,
         ),
       }));
+
+      setDashboardData(await getAdminDashboardOverviewRequest(dashboardFilters));
+      setProfileApproval(null);
 
       await Swal.fire({
         icon: "success",
@@ -309,7 +317,10 @@ export default function DashboardPage() {
       </section>
 
       <section>
+        <div id="pending-approvals" />
+        {profileApproval ? <ProfileChangeReviewModal approval={profileApproval} onClose={() => setProfileApproval(null)} onDecide={handleUpdateStatus} busy={Boolean(approvalActionId)} /> : null}
         <PendingVendorApprovalsTable
+          onViewDetails={approval => { if (String(approval.id).startsWith("change_") || approval.type === "Profile change") setProfileApproval(approval); else navigate(getApprovalDetailPath(approval)); }}
           approvalActionId={approvalActionId}
           approvals={dashboardData.approvals}
           onUpdateStatus={handleUpdateStatus}

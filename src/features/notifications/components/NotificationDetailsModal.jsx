@@ -1,3 +1,4 @@
+import { extractAttachmentsFromMessage } from "../utils/messageAttachments.js";
 import { nt, useNotificationLanguage, notificationDate } from "../notificationTranslation.js";
 import {
   BellRing,
@@ -96,38 +97,6 @@ function formatLinkedResource(notification) {
   }
 
   return nt("Not available");
-}
-
-function getAttachmentFileNameFromUrl(url) {
-  try {
-    const parsedUrl = new URL(url);
-    const pathnameParts = parsedUrl.pathname.split("/").filter(Boolean);
-    return pathnameParts[pathnameParts.length - 1] || nt("Attachment");
-  } catch {
-    const pathnameParts = String(url || "").split("/").filter(Boolean);
-    return pathnameParts[pathnameParts.length - 1] || nt("Attachment");
-  }
-}
-
-function extractAttachmentsFromMessage(message) {
-  const attachments = [];
-  const cleanedMessage = String(message || "")
-    .replace(/(?:^|\n)\s*Attachment:\s*(https?:\/\/\S+)\s*/gi, (fullMatch, url) => {
-      attachments.push({
-        id: `message-attachment-${attachments.length + 1}-${url}`,
-        url,
-        fileName: getAttachmentFileNameFromUrl(url),
-        isImage: /\.(png|jpe?g|webp|gif|bmp|svg)$/i.test(url),
-      });
-      return "\n";
-    })
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
-
-  return {
-    message: cleanedMessage,
-    attachments,
-  };
 }
 
 export default function NotificationDetailsModal({ notification, onClose, onOpenAction }) {

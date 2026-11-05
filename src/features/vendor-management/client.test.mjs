@@ -173,3 +173,36 @@ test("editing suspended vendor records does not change account status", async ()
   assert.equal(Object.hasOwn(calls[0].variables.input, "status"), false);
   assert.doesNotMatch(calls[0].query, /updateVendorStatus/);
 });
+test("confirmed backend zero Decimal minimum is recovered without changing other prices", async () => {
+  const calls = [];
+  const error = new Error('Received not compatible Decimal "0"');
+  error.graphqlErrors = [{ message: error.message, path: ["adminVendorPricing", "minimumOrderValue"] }];
+  const api = createManagementApi(async (query, variables) => {
+    calls.push({ query, variables });
+    if (calls.length === 1) throw error;
+    return { adminVendorPricing: { currency: "NOK", minimumGuests: 5, extraCharges: [{ name: "Setup", amount: "125.50" }] } };
+  });
+  assert.deepEqual(await api.pricing("9", { queryNames: ["adminVendorPricing"] }), {
+    currency: "NOK", minimumGuests: 5, minimumOrderValue: "0.00", extraCharges: [{ name: "Setup", amount: "125.50" }],
+  });
+  assert.equal(calls.length, 2);
+  assert.equal(calls[1].variables.vendorId, "9");
+  assert.doesNotMatch(calls[1].query, /minimumOrderValue/);
+});
+
+test("permission, unrelated Decimal and nonzero failures never become free pricing", async () => {
+  for (const scenario of [
+    { message: 'Received not compatible Decimal "12"', path: ["adminVendorPricing", "minimumOrderValue"] },
+    { message: 'Received not compatible Decimal "0"', path: ["adminVendorPricing", "extraCharges", 0, "amount"] },
+    { message: 'Received not compatible Decimal "0"', path: ["adminVendorPricing", "minimumOrderValue"], denied: true },
+    { message: "Permission denied", path: ["adminVendorPricing"] },
+  ]) {
+    let calls = 0;
+    const error = new Error(scenario.message);
+    error.graphqlErrors = [{ message: scenario.message, path: scenario.path }];
+    error.isAuthorizationError = Boolean(scenario.denied);
+    const api = createManagementApi(async () => { calls++; throw error; });
+    await assert.rejects(api.pricing("9", { queryNames: ["adminVendorPricing"] }), error);
+    assert.equal(calls, 1);
+  }
+});

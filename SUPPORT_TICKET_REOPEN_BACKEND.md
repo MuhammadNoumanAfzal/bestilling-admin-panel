@@ -1,3 +1,5 @@
+> Superseded support policy: closed tickets are now read-only for customer/vendor. They must create a new ticket. See CLOSED_SUPPORT_TICKET_POLICY.md; earlier automatic-reopening notes below are historical. Backend must remove automatic reopening.
+
 # Reopen closed support tickets when the requester replies
 
 Update: Backend developer now confirms replySupportTicket saves requester replies and CLOSED-to-OPEN changes atomically, protects admin replies/internal notes, logs reopening, dispatches admin notifications/email, and deduplicates identical retries within 90 seconds. Frontend consumes returned status in both list/detail, permits closed replies, and deduplicates returned messages by ID. This is a supplied backend confirmation; authenticated end-to-end behavior and email delivery have not been verified.

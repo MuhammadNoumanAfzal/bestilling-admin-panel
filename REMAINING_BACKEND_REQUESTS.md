@@ -1,3 +1,5 @@
+> Superseded support policy: closed tickets are now read-only for customer/vendor. They must create a new ticket. See CLOSED_SUPPORT_TICKET_POLICY.md; earlier automatic-reopening notes below are historical. Backend must remove automatic reopening.
+
 # Remaining backend contracts and triggers
 
 The supplied attachment covers ADMIN notification storage, list/count consistency, read, mark-all-read, archive and restore only. Its admin frontend integration is already applied locally. It does not establish vendor support, automatic ticket reopening, profile-change approval creation, or any email trigger. Schema existence does not confirm resolver behavior or deployed fixes.

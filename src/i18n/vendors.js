@@ -1,4 +1,6 @@
 export default {
+  "Profile change requests": "Forespørsler om profilendringer",
+  "Review changes": "Se gjennom endringer",
   "Manage records": "Administrer opplysninger",
   "Manage records for {{value0}}": "Administrer opplysninger for {{value0}}",
   "Account Holder": "Kontohaver",

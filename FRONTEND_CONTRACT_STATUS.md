@@ -1,3 +1,5 @@
+> Superseded support policy: closed tickets are now read-only for customer/vendor. They must create a new ticket. See CLOSED_SUPPORT_TICKET_POLICY.md; earlier automatic-reopening notes below are historical. Backend must remove automatic reopening.
+
 # Frontend integration status after supplied backend contracts
 
 Backend documentation supplied by the user reports commit 7b5793d and applied users.0048_vendorprofilechangerequest. This is supplied information, not a deployment performed from this workspace.

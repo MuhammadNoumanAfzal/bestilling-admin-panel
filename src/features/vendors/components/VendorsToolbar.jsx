@@ -19,6 +19,7 @@ export default function VendorsToolbar({
     { label: "All Vendors", value: "All" },
     { label: "Top Performing", value: "Top Performing" },
     { label: "Pending Approval", value: "Pending Approval" },
+    { label: "Changes Requested", value: "Changes Requested" },
     { label: "Active", value: "Active" },
     { label: "Suspended", value: "Suspended" },
   ];

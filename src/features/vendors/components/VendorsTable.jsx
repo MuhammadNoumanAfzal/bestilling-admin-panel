@@ -56,6 +56,7 @@ function getReviewActionLabel(row) {
 
 export default function VendorsTable({
   vendors,
+  onReviewProfileChange,
   currentPage,
   pageSize,
   totalItems,
@@ -231,7 +232,8 @@ export default function VendorsTable({
                       </button>
                     </td>
                     <td className="relative px-2 py-4 text-center align-middle">
-                      <div className="flex items-center justify-center gap-1">
+                      <div className="flex flex-wrap items-center justify-center gap-1">
+                        {(row.profileChangeRequests || []).map(request => <button key={request.id} type="button" onClick={() => onReviewProfileChange?.(request)} className="rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-xs font-semibold text-[#b6532b]">{vt("Review changes")}{row.profileChangeRequests.length > 1 ? ` (${request.id})` : ""}</button>)}
                         <button
                           aria-label={vt(getReviewActionLabel(row))}
                           className={`inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] border px-2.5 text-[12px] font-semibold transition ${

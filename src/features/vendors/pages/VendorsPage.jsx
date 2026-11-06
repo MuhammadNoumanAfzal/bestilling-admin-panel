@@ -1,3 +1,7 @@
+import { PROFILE_CHANGE_TAB, loadProfileChangeRequests, attachProfileChangeRequests } from "../api/profileChangeRequests.js";
+import { executeProtectedGraphqlRequest } from "../../../app/api/protectedGraphqlClient.js";
+import ProfileChangeReviewModal from "../../dashboard/components/ProfileChangeReviewModal.jsx";
+import { updateVendorApprovalStatusRequest } from "../../dashboard/api/dashboardApi.js";
 import { vt, useVendorLanguage, vendorError, vendorMessage } from "../utils/vendorTranslation.js";
 import { useEffect, useMemo, useState } from "react";
 import { loadCompleteList, paginateFilteredRows } from "../../shared/completeList.js";
@@ -36,6 +40,7 @@ function hasVendorPerformance(row) {
 }
 
 function matchesTab(row, tab) {
+  if (tab === PROFILE_CHANGE_TAB) return Boolean(row.profileChangeRequests?.length);
   if (tab === "All" || tab === "Top Performing") {
     return true;
   }
@@ -111,7 +116,7 @@ function filterVendorRows(rows, { search, city, rating, activeTab, dateRange }) 
       }
 
       if (normalizedSearch) {
-        const searchable = [row.id, row.name, row.businessType, row.city]
+        const searchable = [row.id, row.name, row.businessType, row.city, ...(row.profileChangeRequests || []).map(request => request.vendorName)]
           .filter(Boolean)
           .join(" ")
           .toLowerCase();
@@ -182,6 +187,9 @@ export default function VendorsPage() {
   useVendorLanguage();
   const { setPageHeaderAction } = useOutletContext();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [profileApproval, setProfileApproval] = useState(null);
+  const [approvalBusy, setApprovalBusy] = useState(false);
+  const [refreshRevision, setRefreshRevision] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
   const [cityFilter, setCityFilter] = useState("");
   const [ratingFilter, setRatingFilter] = useState("");
@@ -223,7 +231,7 @@ export default function VendorsPage() {
 
   const normalizedFilters = useMemo(
     () => ({
-      search: debouncedSearchTerm,
+      search: activeTab === PROFILE_CHANGE_TAB ? null : debouncedSearchTerm,
       city: cityFilter || null,
       // The API status enum differs from its display values, so the normalized UI filters below are reliable.
       status: null,
@@ -301,7 +309,11 @@ export default function VendorsPage() {
       setLoadError("");
 
       try {
-        const response = await loadCompleteList(getAdminVendorsRequest, normalizedFilters);
+        let response = await loadCompleteList(getAdminVendorsRequest, normalizedFilters);
+        if (activeTab === PROFILE_CHANGE_TAB) {
+          const requests = await loadProfileChangeRequests(executeProtectedGraphqlRequest);
+          response = { ...response, rows: attachProfileChangeRequests(response.rows, requests) };
+        }
 
         if (!isMounted) {
           return;
@@ -330,7 +342,7 @@ export default function VendorsPage() {
     return () => {
       isMounted = false;
     };
-  }, [activeTab, normalizedFilters, vendorCacheKey]);
+  }, [activeTab, normalizedFilters, vendorCacheKey, refreshRevision]);
 
   useEffect(() => {
     const cachedResponse = readVendorCache(vendorCacheKey);
@@ -405,6 +417,24 @@ export default function VendorsPage() {
     setCurrentPage(1);
   }
 
+  async function handleProfileDecision(approval, status) {
+    let reason;
+    if (status === "REJECTED") {
+      const result = await Swal.fire({title: vt("Reason"), input: "text", showCancelButton: true, confirmButtonText: vt("Reject"), cancelButtonText: vt("Cancel")});
+      if (!result.isConfirmed) return;
+      reason = result.value || undefined;
+    }
+    setApprovalBusy(true);
+    try {
+      await updateVendorApprovalStatusRequest({approvalId: approval.id, status, ...(reason ? {reason} : {})});
+      setProfileApproval(null);
+      clearVendorCache();
+      setRefreshRevision(value => value + 1);
+    } catch (error) {
+      await Swal.fire({icon: "error", text: vendorError(error), confirmButtonText: vt("OK")});
+    } finally { setApprovalBusy(false); }
+  }
+
   async function handleToggleStatus(row) {
     const isReactivating = row.status === "Suspended" || row.status === "Deactivated";
 
@@ -475,6 +505,7 @@ export default function VendorsPage() {
 
   return (
     <div className="space-y-6">
+      {profileApproval ? <ProfileChangeReviewModal approval={profileApproval} busy={approvalBusy} onClose={() => { if (!approvalBusy) setProfileApproval(null); }} onDecide={handleProfileDecision} /> : null}
       <section className="flex justify-end lg:hidden">
         <DateFilterDropdown selectedFilter={timeframe} onChangeFilter={handleTimeframeChange} startDate={customStart} endDate={customEnd} onCustomDateChange={handleCustomDateChange} clearFilterValue={DEFAULT_DATE_FILTER} />
       </section>
@@ -522,6 +553,7 @@ export default function VendorsPage() {
               onToggleStatus={handleToggleStatus}
               pageSize={pageInfo.pageSize}
               totalItems={pageInfo.totalItems}
+              onReviewProfileChange={setProfileApproval}
               vendors={rows}
             />
           )}

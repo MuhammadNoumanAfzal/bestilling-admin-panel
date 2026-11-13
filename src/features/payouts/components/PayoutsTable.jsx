@@ -12,6 +12,7 @@ const orderStatusClasses = {
 };
 
 const paymentStatusClasses = {
+  Reserved: "bg-[#eaf5ee] text-[#34734a]",
   Paid: "bg-[#17b84a] text-white",
   Canceled: "bg-[#d80f0f] text-white",
   Pending: "bg-[#ffe8a6] text-[#b78600]",

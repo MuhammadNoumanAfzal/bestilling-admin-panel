@@ -109,11 +109,12 @@ export default function PaymentStatusCards({
   const isBankProfileVerified = Boolean(payoutProfile?.bankDetailsVerified);
   const isReported = customerStatus === "Reported";
   const isPaid = customerStatus === "Paid";
+  const isReserved = customerStatus === "Reserved";
   const isRejected = customerStatus === "Rejected";
   const isPendingCustomerPayment = customerStatus === "Pending";
   const canManualMarkInvoicePaid =
-    !isOrderCanceled && !isReported && !isPaid && !isRejected && !isPendingCustomerPayment;
-  const customerPrimaryLabel = isOrderCanceled
+    !isOrderCanceled && !isReported && !isPaid && !isReserved && !isRejected && !isPendingCustomerPayment;
+  const customerPrimaryLabel = isReserved ? "Funds reserved" : isOrderCanceled
     ? "Order Canceled"
     : isReported
     ? isApprovingInvoice

@@ -226,6 +226,9 @@ export const ADMIN_PAYMENT_FINANCE_CONTRACT_QUERY = `
       note
       paymentMethod
       provider
+      dinteroTransactionId
+      dinteroSessionId
+      dinteroPaymentProduct
       paymentDate
       receiptUrl
       receiptFileName

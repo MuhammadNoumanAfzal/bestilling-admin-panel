@@ -24,6 +24,7 @@ const PAYMENT_CACHE_TTL_MS = 30_000;
 const DEFAULT_TIMEFRAME = "All time";
 const paymentListCache = new Map();
 const STATIC_STATUS_OPTIONS = [
+  { value: "AUTHORIZED", label: "Reserved" },
   { value: "PENDING", label: "Pending" },
   { value: "PAID", label: "Paid" },
   { value: "RELEASED", label: "Released" },
@@ -32,6 +33,9 @@ const STATIC_STATUS_OPTIONS = [
 
 function mapPaymentStatusFilter(value) {
   switch (`${value ?? ""}`.trim().toUpperCase()) {
+    case "AUTHORIZED":
+    case "RESERVED":
+      return { value: "AUTHORIZED", label: "Reserved" };
     case "PAID":
       return { value: "PAID", label: "Paid" };
     case "RELEASED":
@@ -477,7 +481,9 @@ export default function PayoutsPage() {
             vendorFilter={vendorFilter}
             vendorOptions={filterOptions.vendors}
           />
-          {isLoading && rows.length === 0 ? (
+          {loadError && rows.length === 0 ? (
+            <div role="alert" className="px-5 py-10 text-center"><p className="text-sm text-[#9a6750]">{pt("Payment records could not be loaded. This is not an empty result.")}</p><button type="button" onClick={() => setReloadKey(value => value + 1)} className="mt-4 rounded-lg border border-[#e4cebd] px-4 py-2 text-sm font-semibold text-[#b76536]">{pt("Retry")}</button></div>
+          ) : isLoading && rows.length === 0 ? (
             <AdminLoadingState
               title={pt("Loading payout records")}
               description={pt("Preparing settlements, vendor amounts, commission totals, and payout actions for this date range.")}

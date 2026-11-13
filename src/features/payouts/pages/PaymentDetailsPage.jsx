@@ -141,7 +141,7 @@ export default function PaymentDetailsPage() {
     if (
       !paymentDetail?.invoiceId ||
       paymentDetail.order?.status === "Canceled" ||
-      paymentDetail.statuses.customerPaymentStatus === "Paid"
+      ["Paid", "Reserved"].includes(paymentDetail.statuses.customerPaymentStatus)
     ) {
       return;
     }
@@ -393,7 +393,7 @@ export default function PaymentDetailsPage() {
     if (
       !paymentDetail?.invoiceId ||
       paymentDetail.order?.status === "Canceled" ||
-      paymentDetail.statuses.customerPaymentStatus === "Paid"
+      ["Paid", "Reserved"].includes(paymentDetail.statuses.customerPaymentStatus)
     ) {
       return;
     }

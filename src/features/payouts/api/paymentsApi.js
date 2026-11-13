@@ -149,6 +149,9 @@ function normalizePaymentStatus(status) {
   const normalized = `${status ?? ""}`.trim().toUpperCase();
 
   switch (normalized) {
+    case "AUTHORIZED":
+    case "RESERVED":
+      return "Reserved";
     case "PAID":
     case "PAYOUT_PAID":
     case "SETTLED":
@@ -178,6 +181,9 @@ function normalizeInvoiceContractStatus(status) {
   const normalized = `${status ?? ""}`.trim().toUpperCase();
 
   switch (normalized) {
+    case "AUTHORIZED":
+    case "RESERVED":
+      return "Reserved";
     case "PAYMENT_REPORTED":
       return "Reported";
     case "PAID":
@@ -574,6 +580,10 @@ function normalizeContractInvoice(contract) {
     paymentStatusRaw: contract.paymentStatus || "",
     payoutStatus: normalizePaymentStatus(contract.payoutStatus || contract.settlementStatus),
     settlementStatus: normalizeSettlementStatus(contract.settlementStatus),
+    provider: contract.provider || "",
+    dinteroTransactionId: contract.dinteroTransactionId || "",
+    dinteroSessionId: contract.dinteroSessionId || "",
+    dinteroPaymentProduct: contract.dinteroPaymentProduct || "",
     paymentMethod: contract.paymentMethod || "Not available",
     paymentReference: contract.transferReference || contract.invoiceNumber || "Not available",
     issuedAtLabel: formatDateTimeLabel(contract.paymentReportedAt),

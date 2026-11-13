@@ -1,4 +1,13 @@
 export default {
+  "Payment records could not be loaded. This is not an empty result.": "Betalingsopplysningene kunne ikke lastes. Dette er ikke et tomt resultat.",
+  "Retry": "Prøv igjen",
+  "Reserved": "Reservert",
+  "Funds reserved": "Beløp reservert",
+  "Funds are reserved. Capture is handled by the backend after delivery.": "Beløpet er reservert. Belastningen håndteres av systemet etter levering.",
+  "Payment provider": "Betalingsleverandør",
+  "Dintero transaction ID": "Dintero-transaksjons-ID",
+  "Dintero session ID": "Dintero-økt-ID",
+  "Payment product": "Betalingsmåte",
   "Pending": "Venter",
   "Paid": "Betalt",
   "Released": "Frigitt",

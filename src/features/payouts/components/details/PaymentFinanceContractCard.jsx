@@ -202,6 +202,10 @@ export default function PaymentFinanceContractCard({ payout }) {
           <div className="space-y-3">
             <InfoRow label={pt("Customer Payment Status")} value={pt(invoice.paymentStatus)} />
             <InfoRow label={pt("Payment Method")} value={pt(invoice.paymentMethod)} />
+            {invoice.provider ? <InfoRow label={pt("Payment provider")} value={invoice.provider} /> : null}
+            {invoice.dinteroTransactionId ? <InfoRow label={pt("Dintero transaction ID")} value={invoice.dinteroTransactionId} /> : null}
+            {invoice.dinteroSessionId ? <InfoRow label={pt("Dintero session ID")} value={invoice.dinteroSessionId} /> : null}
+            {invoice.dinteroPaymentProduct ? <InfoRow label={pt("Payment product")} value={invoice.dinteroPaymentProduct} /> : null}
             <InfoRow label={pt("Reference")} value={invoice.paymentReference} />
             <InfoRow label={pt("Issued At")} value={payoutDate(invoice.issuedAtLabel)} />
             <InfoRow label={pt("Due Date")} value={payoutDate(invoice.dueDateLabel)} />

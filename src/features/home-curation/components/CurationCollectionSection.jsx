@@ -73,7 +73,7 @@ function SearchResultCard({ item, itemType, onAdd }) {
 function SelectedItemCard({ item, itemType, onRemove, removeLabel }) {
   useHomeCurationLanguage();
   return (
-    <article className="overflow-hidden rounded-[18px] border border-[#eadfd6] bg-white shadow-[0_16px_35px_rgba(49,30,19,0.05)]">
+    <article className="curation-selected-card overflow-hidden rounded-[18px] border border-[#eadfd6] bg-white shadow-[0_16px_35px_rgba(49,30,19,0.05)]">
       <img
         alt={["Unknown vendor", "Untitled product"].includes(item.name) ? hct(item.name) : item.name}
         className="h-40 w-full object-cover"

@@ -1,3 +1,4 @@
+import "./SettingsPage.css";
 import { st, useSettingsLanguage, settingsDialog, settingsMessage } from "../settingsTranslation.js";
 import DisplayLanguageSettings from "../components/DisplayLanguageSettings.jsx";
 import { useEffect, useMemo, useState } from "react";
@@ -223,10 +224,10 @@ function ProfileInformationCard({
 }) {
   useSettingsLanguage();
   return (
-    <SettingsShellCard className="rounded-[16px] px-5 py-5">
+    <SettingsShellCard className="settings-profile-card rounded-[16px] px-5 py-5">
       <h2 className="text-[15px] font-bold text-[#2a1f18]">{st("Profile Information")}</h2>
 
-      <div className="mt-4 flex flex-col gap-5 md:flex-row">
+      <div className="settings-profile-fields mt-4 flex flex-col gap-5 md:flex-row">
         <SettingsAvatarUploader
           avatarUrl={user?.avatar?.url || ""}
           disabledMessage={avatarUploadUnavailableMessage}
@@ -957,7 +958,7 @@ export default function SettingsPage() {
         id: "locale",
         icon: Globe2,
         label: "Locale",
-        value: settingsUser.preferences?.locale || "Locale pending",
+        value: /^(nb|no)/i.test(settingsUser.preferences?.locale || "") ? "Norsk bokm\u00e5l" : settingsUser.preferences?.locale === "en" ? "English" : "Locale pending",
         tone: settingsUser.preferences?.locale ? "success" : "neutral",
       },
     ];
@@ -974,7 +975,8 @@ export default function SettingsPage() {
   }, [isRefreshing, setPageHeaderAction, language]);
 
   return (
-    <div className="space-y-6">
+    <div className="admin-settings-page space-y-6">
+      <div className="settings-language-row">
       <DisplayLanguageSettings />
       <input
         key={avatarInputKey}
@@ -1002,7 +1004,8 @@ export default function SettingsPage() {
         </button>
       </div>
 
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_280px]">
+      </div>
+      <div className="settings-main-grid grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
         {isLoading ? (
           <LoadingCard />
         ) : (
@@ -1025,7 +1028,7 @@ export default function SettingsPage() {
             user={settingsUser}
           />
         )}
-        <SettingsStatusCard user={settingsUser} />
+        <div className="settings-preferences"><SettingsStatusCard user={settingsUser} /></div>
       </div>
 
       <div className="grid gap-5">

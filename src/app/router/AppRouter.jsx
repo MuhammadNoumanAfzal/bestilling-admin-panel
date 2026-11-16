@@ -10,6 +10,8 @@ import RegisterPage from "../../features/auth/pages/RegisterPage.jsx";
 import VerificationPage from "../../features/auth/pages/VerificationPage.jsx";
 import { useAuth } from "../../features/auth/hooks/useAuth.js";
 
+const ContractsPage = lazy(() => import("../../features/agreements/ContractsPage.jsx"));
+const ContractReviewPage = lazy(() => import("../../features/agreements/ContractReviewPage.jsx"));
 const DashboardPage = lazy(() => import("../../features/dashboard/pages/DashboardPage.jsx"));
 const VendorsPage = lazy(() => import("../../features/vendors/pages/VendorsPage.jsx"));
 const VendorDetailPage = lazy(() => import("../../features/vendors/pages/VendorDetailPage.jsx"));
@@ -62,6 +64,10 @@ export default function AppRouter() {
         <Route path="/auth" element={<Navigate replace to="/auth/login" />} />
         <Route element={<ProtectedRoute />}>
           <Route element={<AdminLayout />}>
+            <Route path="/admin/agreements" element={<Suspense fallback={<PageLoadingFallback />}><ContractsPage /></Suspense>} />
+            <Route path="/admin/agreements/:agreementId" element={<Suspense fallback={<PageLoadingFallback />}><ContractReviewPage /></Suspense>} />
+            <Route path="/contracts" element={<Suspense fallback={<PageLoadingFallback />}><ContractsPage /></Suspense>} />
+            <Route path="/contracts/:agreementId" element={<Suspense fallback={<PageLoadingFallback />}><ContractReviewPage /></Suspense>} />
             <Route path="/dashboard" element={<Suspense fallback={<PageLoadingFallback />}><DashboardPage /></Suspense>} />
             <Route path="/vendors" element={<Suspense fallback={<PageLoadingFallback />}><VendorsPage /></Suspense>} />
             <Route path="/Vendors" element={<Suspense fallback={<PageLoadingFallback />}><VendorsPage /></Suspense>} />

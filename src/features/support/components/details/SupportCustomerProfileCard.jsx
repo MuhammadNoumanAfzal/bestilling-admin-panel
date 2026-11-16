@@ -17,7 +17,7 @@ export default function SupportCustomerProfileCard({ onViewProfile, ticket }) {
   const requester = ticket?.requester;
 
   return (
-    <section className="overflow-hidden rounded-[18px] border border-[#eadcd3] bg-white shadow-[0_10px_24px_rgba(55,31,13,0.05)]">
+    <section className="ticket-requester overflow-hidden rounded-[18px] border border-[#eadcd3] bg-white shadow-[0_10px_24px_rgba(55,31,13,0.05)]">
       <div className="bg-[linear-gradient(135deg,#fff8f2_0%,#fff2ea_55%,#fff7fb_100%)] px-4 py-3.5">
         <div className="flex items-start gap-3">
           <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border border-white/80 bg-[#ffe4d4] shadow-[0_8px_16px_rgba(207,110,56,0.15)]">

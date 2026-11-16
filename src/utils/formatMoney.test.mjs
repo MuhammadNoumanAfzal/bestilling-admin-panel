@@ -39,3 +39,9 @@ test("report vendor revenue uses shared money formatting", () => {
   });
   assert.equal(report.vendors[0].revenue, "5 000,-");
 });
+
+test("API averages preserve high precision decimal amounts", () => {
+  assert.equal(formatMoney({ amount: "11167.48139534883720930232558" }), "11 167,48");
+  assert.equal(formatMoney({ amount: "0.333333333333333333" }), "0,33");
+  assert.equal(formatMoney({ amount: "480201.70" }), "480 201,70");
+});

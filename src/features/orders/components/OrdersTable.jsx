@@ -1,3 +1,4 @@
+import "./OrdersTable.css";
 import { ot, useOrderLanguage, orderDate } from "../orderTranslation.js";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -132,7 +133,7 @@ export default function OrdersTable({
   return (
     <div className="[&_button:enabled]:cursor-pointer [&_button:disabled]:cursor-not-allowed [&_a[href]]:cursor-pointer overflow-visible rounded-[14px] border border-[#d9cdc4] bg-white shadow-[0_10px_22px_rgba(56,33,17,0.04)] md:overflow-hidden">
       <div className="hidden w-full overflow-x-auto md:block">
-        <table className="w-full min-w-[980px] border-collapse">
+        <table className="admin-orders-table w-full border-collapse">
           <thead className="border-b border-[#eee4dd] bg-[#fcfbfa]">
             <tr className="text-left">
               <th className="px-3 py-4 text-[13px] font-bold text-[#9b8f86]">{ot("Order")}</th>
@@ -170,7 +171,7 @@ export default function OrdersTable({
                         <span className="block text-[14px] font-bold text-[#d96834] hover:underline">
                           {row.orderNumber}
                         </span>
-                        <span className="block text-[11px] text-[#7a6d66]">{ot("ID")}{row.id} · {row.guestCount}{ot("guests")}</span>
+                        <span className="block text-[11px] text-[#7a6d66]">{ot("ID")}{" "}{row.id} · {row.guestCount}{" "}{ot("guests")}</span>
                       </button>
                     </td>
                     <td className="px-3 py-4 align-middle">

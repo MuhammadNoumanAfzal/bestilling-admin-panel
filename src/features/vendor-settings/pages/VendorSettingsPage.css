@@ -1,0 +1,45 @@
+
+.vendor-taxonomy-workspace { max-width:1280px; margin:0 auto; }
+#root .vendor-taxonomy-workspace > section:first-child { padding:18px 20px; border-radius:16px; background:#fff; box-shadow:none; }
+#root .vendor-taxonomy-workspace > section:first-child h1 { font-size:24px; margin-top:0; line-height:1.4; }
+.vendor-taxonomy-workspace > section:first-child > div:first-child > div > div:first-child { display:none; }
+#root .vendor-taxonomy-workspace > section:first-child p { font-size:13px; line-height:1.6; }
+#root .vendor-taxonomy-workspace .vendor-settings-summary { margin-top:16px; gap:10px; }
+#root .vendor-taxonomy-workspace .vendor-settings-summary > button { padding:12px; border-radius:11px; box-shadow:none; background:#faf7f3; }
+#root .vendor-taxonomy-workspace .vendor-settings-summary > button > div > div > p:first-child { font-size:10px; min-height:30px; }
+#root .vendor-taxonomy-workspace .vendor-settings-summary > button > div > div > p:nth-child(2) { font-size:25px; margin-top:4px; }
+#root .vendor-taxonomy-workspace .vendor-settings-summary > button > div > div > p:last-child { display:none; }
+.taxonomy-section-nav { display:flex; gap:6px; flex-wrap:wrap; padding:8px; border:1px solid #e6ddd4; background:#fff; border-radius:12px; }
+.taxonomy-section-nav button { display:inline-flex; align-items:center; gap:7px; padding:9px 12px; border-radius:8px; font-size:13px; font-weight:650; color:#6b5646; transition:background .15s; }
+.taxonomy-section-nav button > span { font-size:11px; padding:1px 6px; background:#f2ece5; border-radius:5px; }
+.taxonomy-section-nav button[aria-pressed="true"] { background:#c76132; color:#fff; }
+.taxonomy-section-nav button[aria-pressed="true"] > span { background:#ffffff30; }
+.taxonomy-section-nav button:focus-visible { outline:2px solid #bd5c2d; outline-offset:2px; }
+#root .vendor-taxonomy-workspace > section:not(:first-child) { padding:0; border:0; background:transparent; box-shadow:none; }
+.vendor-taxonomy-workspace > section:not(:first-child) > div:first-child { display:none; }
+#root .vendor-taxonomy-workspace .vendor-taxonomy-section { box-shadow:none; border-radius:14px; }
+#root .vendor-taxonomy-workspace .vendor-taxonomy-section > div:first-child { padding:16px 18px; background:#fff8f1; border-bottom:1px solid #e9dfd5; }
+#root .vendor-taxonomy-workspace .vendor-taxonomy-section h2 { font-size:19px; }
+#root .vendor-taxonomy-workspace .taxonomy-create-row { margin-top:14px; }
+#root .vendor-taxonomy-workspace .taxonomy-create-row > div:first-child { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; }
+#root .vendor-taxonomy-workspace .taxonomy-create-row > div:first-child > div { flex:1; min-width:150px; max-width:340px; }
+#root .vendor-taxonomy-workspace .taxonomy-create-row > div:last-child button { height:40px; background:#c76132; border-radius:8px; }
+#root .vendor-taxonomy-workspace .vendor-taxonomy-section > div:last-child { padding:12px; }
+#root .vendor-taxonomy-workspace .vendor-taxonomy-section > div:last-child > div { gap:8px; }
+#root .vendor-taxonomy-workspace .vendor-taxonomy-section > div:last-child > div > div { padding:11px 12px; border-radius:9px; box-shadow:none; }
+#root .vendor-taxonomy-workspace .vendor-taxonomy-section > div:last-child p { font-size:12px; line-height:1.5; }
+.vendor-taxonomy-workspace > div.fixed { display:none; }
+@media(max-width:640px) { .taxonomy-section-nav { gap:4px; } .taxonomy-section-nav button { padding:8px; font-size:12px; } #root .vendor-taxonomy-workspace > section:first-child { padding:16px; } }
+
+/* Uniform control height aligns creation rows with or without icon uploads. */
+#root .vendor-taxonomy-workspace .taxonomy-create-row { align-items:flex-end; gap:12px; }
+#root .vendor-taxonomy-workspace .taxonomy-create-row > div:first-child { align-items:flex-end; }
+#root .vendor-taxonomy-workspace .taxonomy-create-row > div:first-child > div { max-width:none; min-width:140px; }
+#root .vendor-taxonomy-workspace .taxonomy-create-row > div:first-child > div:has(.taxonomy-icon-field) { flex:1.4; min-width:230px; }
+#root .vendor-taxonomy-workspace .taxonomy-create-row .taxonomy-icon-field > div { height:40px; min-height:40px; padding:4px 7px; gap:8px; border-radius:9px; }
+#root .vendor-taxonomy-workspace .taxonomy-create-row .taxonomy-icon-field > div > :is(span,img) { width:28px; height:28px; flex-shrink:0; border-radius:7px; }
+#root .vendor-taxonomy-workspace .taxonomy-create-row .taxonomy-icon-field label { font-size:11px; line-height:1.35; }
+#root .vendor-taxonomy-workspace .taxonomy-create-row .taxonomy-icon-field > div > button { height:28px; font-size:10px; }
+#root .vendor-taxonomy-workspace .taxonomy-create-row > div:first-child > div > label { height:40px; border-radius:9px; }
+#root .vendor-taxonomy-workspace .taxonomy-create-row p { font-size:10px; letter-spacing:.08em; margin-bottom:5px; }
+#root .vendor-taxonomy-workspace .taxonomy-create-row > div:last-child { flex-shrink:0; }

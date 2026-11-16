@@ -9,18 +9,18 @@ export default function TopCateringCategoriesChart({ items, isLoading = false })
   const chartItems = Array.isArray(items) ? items : [];
   const maxVal = Math.max(10, ...chartItems.map((item) => Number(item.percentage ?? 0)));
   const ticks = [0, 25, 50, 75, 100].filter((tick) => tick <= Math.max(100, Math.ceil(maxVal)));
-  const svgWidth = 700;
-  const svgHeight = 300;
+  const svgWidth = 1000;
+  const svgHeight = 240;
   const paddingLeft = 46;
   const paddingRight = 20;
-  const paddingTop = 25;
-  const paddingBottom = 56;
+  const paddingTop = 18;
+  const paddingBottom = 38;
   const chartWidth = svgWidth - paddingLeft - paddingRight;
   const chartHeight = svgHeight - paddingTop - paddingBottom;
 
   return (
-    <article className="rounded-[14px] border border-[#ddd6cf] bg-white p-5 shadow-[0_6px_16px_rgba(53,34,20,0.05)]">
-      <div className="mb-4 flex items-center justify-between gap-3">
+    <article className="order-category-chart rounded-[14px] border border-[#ddd6cf] bg-white p-4 shadow-[0_6px_16px_rgba(53,34,20,0.05)]">
+      <div className="mb-2 flex items-center justify-between gap-3">
         <div>
           <h2 className="text-[18px] font-bold text-[#18120f]">{ot("Order Category Breakdown")}</h2>
           <p className="text-[13px] text-[#7a6d66]">{ot("Revenue share across catering categories for the selected period.")}</p>
@@ -35,7 +35,7 @@ export default function TopCateringCategoriesChart({ items, isLoading = false })
           className="rounded-[14px]"
         />
       ) : chartItems.length === 0 ? (
-        <div className="flex h-[260px] items-center justify-center rounded-[14px] border border-dashed border-[#e5dad2] text-[15px] font-medium text-[#6f645d]">{ot("No category data available for this filter set.")}</div>
+        <div className="flex h-[180px] items-center justify-center rounded-[14px] border border-dashed border-[#e5dad2] text-[15px] font-medium text-[#6f645d]">{ot("No category data available for this filter set.")}</div>
       ) : (
         <div className="relative overflow-hidden">
           <svg viewBox={`0 0 ${svgWidth} ${svgHeight}`} className="h-auto w-full select-none">
@@ -56,7 +56,7 @@ export default function TopCateringCategoriesChart({ items, isLoading = false })
                     x={paddingLeft - 8}
                     y={y + 4}
                     textAnchor="end"
-                    className="fill-[#9a8f86] text-[11px] font-bold"
+                    className="fill-[#9a8f86] text-[12px] font-bold"
                   >
                     {tick}%
                   </text>
@@ -115,8 +115,8 @@ export default function TopCateringCategoriesChart({ items, isLoading = false })
               className="pointer-events-none absolute z-10 rounded-[10px] border border-[#d8ccc2] bg-white px-3 py-2 text-[12px] shadow-[0_4px_12px_rgba(53,34,20,0.12)]"
               style={{
                 left: `${
-                  paddingLeft + ((hoveredIndex + 0.5) * chartWidth) / chartItems.length
-                }px`,
+                  (100 * (paddingLeft + ((hoveredIndex + 0.5) * chartWidth) / chartItems.length)) / svgWidth
+                }%`,
                 top: "24px",
                 transform: "translateX(-50%)",
               }}

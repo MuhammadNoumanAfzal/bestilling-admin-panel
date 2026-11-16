@@ -11,3 +11,23 @@
 .payout-view-vendor .payout-customer-column:not(.payout-vendor-column) {
   display: none;
 }
+/* Consistent compact styling across order, customer and vendor payment views. */
+#root .payout-table-container { border-color: #e5dcd3; border-radius: 16px; box-shadow: 0 3px 14px #30211506; }
+#root .payout-view-switch { padding: 10px 12px; gap: 6px; background: #fff; }
+#root .payout-view-switch button { font-size: 13px; padding: 8px 14px; border-radius: 8px; }
+#root .payout-view-switch button[aria-pressed="false"] { color: #625247; }
+#root .payout-table { border-collapse: separate; border-spacing: 0; }
+#root .payout-table thead { background: #f7f4f0; }
+#root .payout-table th { padding: 14px 12px; font-size: 13px; color: #5b4d42; font-weight: 700; border-bottom: 1px solid #e7ded6; }
+#root .payout-table td { padding: 15px 12px; font-size: 14px; line-height: 1.55; vertical-align: middle; border-bottom: 1px solid #eee7e0; }
+#root .payout-table tbody tr:last-child td { border-bottom: 0; }
+#root .payout-table tbody tr:nth-child(even) { background: #fdfbf9; }
+#root .payout-table tbody tr:hover { background: #fff7ee; }
+#root .payout-table td:first-child { font-weight: 700; color: #ad4d26; }
+#root .payout-table td p:first-child { font-size: 14px; line-height: 1.5; }
+#root .payout-table td p:last-child { font-size: 12px; color: #6b5b4e; margin-top: 3px; }
+#root .payout-table td > span { min-width: 0; border-radius: 8px; font-size: 12px; padding: 6px 9px; }
+#root .payout-table td:last-child > div { width: 132px; gap: 6px; }
+#root .payout-table td:last-child button { min-height: 32px; height: auto; font-size: 12px; font-weight: 650; border-radius: 8px; }
+#root .payout-table td.tabular-nums { font-weight: 700; text-align: right; }
+#root .payout-table button:focus-visible { outline: 2px solid #c65e2e; outline-offset: 3px; }

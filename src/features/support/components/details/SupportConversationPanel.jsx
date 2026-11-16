@@ -198,7 +198,7 @@ export default function SupportConversationPanel({
 }) {
   useSupportLanguage();
   return (
-    <section className="overflow-hidden rounded-[18px] border border-[#ddd4cd] bg-white shadow-[0_12px_28px_rgba(56,33,17,0.05)]">
+    <section className="ticket-conversation overflow-hidden rounded-[18px] border border-[#ddd4cd] bg-white shadow-[0_12px_28px_rgba(56,33,17,0.05)]">
       <div className="border-b border-[#ece2da] bg-[linear-gradient(180deg,#fff8f3_0%,#ffffff_100%)] px-5 py-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex rounded-full bg-[#f3f0ed] px-3 py-1 text-[11px] font-medium text-[#8e8178]">
@@ -209,7 +209,7 @@ export default function SupportConversationPanel({
         </div>
       </div>
 
-      <div className="space-y-6 px-5 py-5">
+      <div className="ticket-messages space-y-6 px-5 py-5">
         {ticket.conversation?.length ? (
           ticket.conversation.map((message) => (
             <MessageBubble
@@ -223,7 +223,7 @@ export default function SupportConversationPanel({
         )}
       </div>
 
-      <div className="border-t border-[#ece2da] bg-[#fcfaf8] px-5 py-5">
+      <div className="ticket-composer border-t border-[#ece2da] bg-[#fcfaf8] px-5 py-5">
         <div className="rounded-[16px] border border-[#eadfd7] bg-white p-4 shadow-[0_8px_18px_rgba(46,26,14,0.04)]">
           <div className="mb-3 flex items-center justify-between gap-3">
             <div>

@@ -1,3 +1,4 @@
+import "./HomeCurationPage.css";
 import { hct, useHomeCurationLanguage, homeCurationError, homeCurationDialog } from "../homeCurationTranslation.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, RefreshCcw, Sparkles, Star, Store, UtensilsCrossed } from "lucide-react";
@@ -74,6 +75,7 @@ function invalidateHomeCurationCache() {
 export default function HomeCurationPage() {
   useHomeCurationLanguage();
   const [collections, setCollections] = useState(initialCollections);
+  const [activeCollection, setActiveCollection] = useState("popular-vendors");
   const [options, setOptions] = useState(initialOptions);
   const [searchState, setSearchState] = useState(initialSearch);
   const [paginationState, setPaginationState] = useState(initialPagination);
@@ -171,6 +173,7 @@ export default function HomeCurationPage() {
   );
 
   function scrollToSection(sectionKey) {
+    setActiveCollection(sectionKey);
     const target = sectionRefs.current[sectionKey];
 
     if (!target) {
@@ -470,7 +473,7 @@ export default function HomeCurationPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="home-curation-workspace space-y-6">
       <section className="overflow-hidden rounded-[28px] border border-[#eaded3] bg-[linear-gradient(135deg,#fff6ef_0%,#fffdfa_50%,#f8fbff_100%)] p-6 shadow-[0_24px_60px_rgba(49,30,19,0.06)]">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-[760px]">
@@ -502,6 +505,7 @@ export default function HomeCurationPage() {
         </div>
       </section>
 
+<nav className="curation-tabs" aria-label={hct("Home Curation")}>{[["popular-vendors","Popular Vendors",collections.popularVendors.length],["featured-vendors","Featured Vendors",collections.featuredVendors.length],["popular-products","Popular Products",collections.popularProducts.length]].map(([key,label,count])=><button type="button" key={key} aria-pressed={activeCollection === key} onClick={()=>setActiveCollection(key)}>{hct(label)}<span>{count}</span></button>)}</nav>
       {isLoading ? (
         <div className="grid gap-5">
           {[1, 2, 3].map((item) => (
@@ -514,7 +518,7 @@ export default function HomeCurationPage() {
       ) : (
         <div className="grid gap-5">
           <div
-            className="scroll-mt-24"
+            hidden={activeCollection !== "popular-vendors"} className="curation-panel scroll-mt-24"
             ref={(node) => {
               sectionRefs.current["popular-vendors"] = node;
             }}
@@ -540,7 +544,7 @@ export default function HomeCurationPage() {
           </div>
 
           <div
-            className="scroll-mt-24"
+            hidden={activeCollection !== "featured-vendors"} className="curation-panel scroll-mt-24"
             ref={(node) => {
               sectionRefs.current["featured-vendors"] = node;
             }}
@@ -566,7 +570,7 @@ export default function HomeCurationPage() {
           </div>
 
           <div
-            className="scroll-mt-24"
+            hidden={activeCollection !== "popular-products"} className="curation-panel scroll-mt-24"
             ref={(node) => {
               sectionRefs.current["popular-products"] = node;
             }}

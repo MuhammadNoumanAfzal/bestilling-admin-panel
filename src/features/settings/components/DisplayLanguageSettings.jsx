@@ -5,7 +5,7 @@ import { st } from "../settingsTranslation.js";
 export default function DisplayLanguageSettings() {
   const { i18n } = useTranslation("adminSettings");
   return (
-    <section aria-labelledby="display-language-title" className="border-b border-[#ece3db] py-5">
+    <section aria-labelledby="display-language-title" className="settings-language-card">
       <h2 id="display-language-title" className="mb-4 text-[18px] font-bold text-[#201914]">{st("Language")}</h2>
       <div className="flex max-w-2xl items-center gap-3 rounded-[10px] border border-[#f0dfd3] bg-[#fffaf4] p-3">
         <Languages aria-hidden="true" className="shrink-0 text-[#cf6e38]" size={22} />

@@ -1,0 +1,35 @@
+.contact-responses-workspace { max-width:1280px; margin:0 auto; }
+.contact-responses-workspace > section:first-child > div { position:relative; padding:16px 20px; border-color:#e8ded5; border-radius:13px; box-shadow:0 2px 9px #39271904; }
+.contact-responses-workspace > section:first-child > div:nth-child(2) { background:#fff9f1; border-color:#ecd7bf; }
+.contact-responses-workspace > section:first-child > div:nth-child(3) { background:#f6faf7; border-color:#dce9de; }
+#root .contact-responses-workspace > section:first-child > div p:first-child { font-size:12px; color:#7a6250; }
+#root .contact-responses-workspace > section:first-child > div p:last-child { font-size:28px; line-height:1.2; margin-top:8px; }
+.contact-responses-workspace > section:nth-child(2) { border-radius:16px; border-color:#e7dcd2; overflow:hidden; box-shadow:0 3px 15px #39271905; }
+.contact-responses-workspace > section:nth-child(2) > div:first-child { padding:14px 16px; background:#fff; }
+#root .contact-responses-workspace :is(input,select) { font-size:13px; border-radius:8px; }
+.contact-responses-split { background:#fff; }
+.contact-responses-split > div:first-child { background:#fcfaf7; }
+#root .contact-response-item { position:relative; gap:6px; padding:16px 18px; background:transparent; box-shadow:inset 3px 0 transparent; }
+#root .contact-response-item:hover { background:#f6f0e9; }
+#root .contact-response-item[aria-pressed="true"] { background:#fff1e3; box-shadow:inset 3px 0 #c55e2e; }
+#root .contact-response-item > span:first-child > span:first-child > span:first-child { font-size:14px; line-height:1.5; }
+#root .contact-response-item > span:first-child > span:first-child > span:last-child { font-size:12px; font-weight:500; margin-top:2px; }
+#root .contact-response-item > span:nth-child(2) { font-size:13px; line-height:1.6; -webkit-line-clamp:1; overflow-wrap:anywhere; }
+#root .contact-response-item > span:last-child { font-size:11px; color:#8a7260; }
+#root .contact-response-item > span:first-child > span:last-child { font-size:10px; padding:4px 7px; border-radius:6px; }
+.contact-response-detail { min-width:0; padding:26px; }
+#root .contact-response-detail h3 { font-size:21px; white-space:normal; overflow-wrap:anywhere; line-height:1.45; }
+#root .contact-response-detail > div > div:first-child > p:last-child { padding:18px 0; margin-top:16px; border-top:1px solid #eee4da; color:#41352a; font-size:15px; line-height:1.85; overflow-wrap:anywhere; }
+#root .contact-response-detail select { max-width:150px; font-size:12px; border-radius:8px; }
+.contact-sender-card { background:#faf7f2; border-color:#e9dfd3; padding:18px; }
+#root .contact-sender-card h4 { font-size:11px; color:#8a6c53; letter-spacing:.09em; }
+#root .contact-sender-card p { font-size:13px; overflow-wrap:anywhere; }
+.contact-sender-card svg { flex-shrink:0; color:#b86736; }
+#root .contact-response-detail button { font-size:13px; border-radius:8px; box-shadow:none; }
+.contact-response-item:focus-visible { outline:2px solid #c55e2e; outline-offset:-3px; }
+@media(min-width:1024px) {
+ .contact-responses-split { grid-template-columns:minmax(300px,.8fr) minmax(0,1.2fr); }
+ .contact-responses-split > div:first-child > div:first-child { max-height:620px; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#d5bba5 transparent; }
+ .contact-response-detail > div { position:sticky; top:20px; }
+}
+@media(max-width:640px) { .contact-response-detail { padding:18px; } }

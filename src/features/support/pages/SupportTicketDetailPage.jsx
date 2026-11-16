@@ -1,3 +1,4 @@
+import "./SupportTicketDetailPage.css";
 import { st, useSupportLanguage, supportError, supportDialog } from "../supportTranslation.js";
 import { ChevronLeft } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -438,8 +439,8 @@ export default function SupportTicketDetailPage() {
   }
 
   return (
-    <div className="space-y-5">
-      <section className="space-y-2">
+    <div className="ticket-workspace space-y-5">
+      <section className="ticket-heading space-y-2">
         <div className="flex flex-wrap items-center gap-3">
           <p className="text-[13px] font-bold text-[#6d6058]">#{ticket.id}</p>
           <TicketStatusPill status={ticket.status} />
@@ -461,7 +462,7 @@ export default function SupportTicketDetailPage() {
         </div>
       </section>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="ticket-layout grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]"><div className="ticket-main">
         <SupportConversationPanel
           attachments={attachments}
           draftReply={draftReply}
@@ -481,7 +482,7 @@ export default function SupportTicketDetailPage() {
           ticket={ticket}
         />
 
-        <aside className="space-y-4">
+        <details className="ticket-record"><summary>{st("Ticket Details")}</summary><SupportTicketSummaryCard ticket={ticket} /></details></div><aside className="ticket-sidebar space-y-4">
           <SupportCustomerProfileCard onViewProfile={() => setIsProfileModalOpen(true)} ticket={ticket} />
           <SupportTicketSummaryCard ticket={ticket} />
           <SupportTicketActionsCard

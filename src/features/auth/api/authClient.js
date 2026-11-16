@@ -116,6 +116,8 @@ export async function executeGraphqlRequest(query, variables, options = {}) {
 
   if (payload?.errors?.length) {
     const error = new Error(getErrorMessage(payload, "Authentication request failed."));
+    error.code = payload?.errors?.[0]?.extensions?.code;
+    error.graphqlErrors = payload.errors;
     error.isAuthenticationError = isAuthenticationError(payload);
     error.isAuthorizationError = isAuthorizationError(payload);
     error.graphqlErrors = payload.errors;

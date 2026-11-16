@@ -1,5 +1,13 @@
 export function parseMoney(value) {
-  if (value && typeof value === "object") return parseMoney(value.amount ?? value.formatted);
+  if (value && typeof value === "object") {
+    const raw = value.amount;
+    // API amount fields are decimal numbers, not locale-formatted money.
+    if (typeof raw === "string" && /^[+-]?\d+(?:\.\d+)?$/.test(raw.trim())) {
+      const amount = Number(raw);
+      return Number.isFinite(amount) ? amount : 0;
+    }
+    return parseMoney(raw ?? value.formatted);
+  }
   if (typeof value === "number") return Number.isFinite(value) ? value : 0;
   let text = String(value ?? "").trim().replace(/\u2212/g, "-").replace(/,-$/, "").replace(/[^\d,.-]/g, "");
   const lastComma = text.lastIndexOf(",");

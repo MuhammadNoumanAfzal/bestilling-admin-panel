@@ -1,3 +1,4 @@
+import "./ContactResponsesPage.css";
 import { useEffect, useMemo, useState } from "react";
 import Swal from "sweetalert2";
 import { Inbox, Mail, Phone, RefreshCw, Search, Ticket } from "lucide-react";
@@ -192,7 +193,7 @@ export default function ContactResponsesPage() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="contact-responses-workspace space-y-5">
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-[14px] border border-[#ddd6cf] bg-white p-4 shadow-[0_6px_16px_rgba(53,34,20,0.05)]">
           <p className="text-[12px] font-bold text-[#7b6d63]">Total Responses</p>
@@ -258,7 +259,7 @@ export default function ContactResponsesPage() {
         ) : rows.length === 0 ? (
           <EmptyState missingApi={missingApi} />
         ) : (
-          <div className="grid min-h-[520px] grid-cols-1 lg:grid-cols-[minmax(0,0.95fr)_minmax(360px,0.65fr)]">
+          <div className="contact-responses-split grid grid-cols-1">
             <div className="border-b border-[#eee4dd] lg:border-b-0 lg:border-r">
               <div className="divide-y divide-[#f0e6df]">
                 {rows.map((item) => {
@@ -266,7 +267,8 @@ export default function ContactResponsesPage() {
 
                   return (
                     <button
-                      className={`flex w-full cursor-pointer flex-col gap-2 px-4 py-4 text-left transition ${selected ? "bg-[#fff7f2]" : "hover:bg-[#fbf8f5]"}`}
+                      aria-pressed={selected}
+                      className={`contact-response-item flex w-full cursor-pointer flex-col gap-2 px-4 py-4 text-left transition ${selected ? "bg-[#fff7f2]" : "hover:bg-[#fbf8f5]"}`}
                       key={item.id}
                       onClick={() => setSelectedId(item.id)}
                       type="button"
@@ -297,7 +299,7 @@ export default function ContactResponsesPage() {
               </div>
             </div>
 
-            <aside className="p-5">
+            <aside className="contact-response-detail p-5">
               {selectedResponse ? (
                 <div className="space-y-5">
                   <div>
@@ -320,7 +322,7 @@ export default function ContactResponsesPage() {
                     <p className="mt-4 whitespace-pre-wrap text-[14px] font-medium leading-6 text-[#3b3029]">{selectedResponse.message}</p>
                   </div>
 
-                  <div className="rounded-[12px] border border-[#eadfd7] bg-[#fbf8f5] p-4">
+                  <div className="contact-sender-card rounded-[12px] border border-[#eadfd7] bg-[#fbf8f5] p-4">
                     <h4 className="text-[12px] font-extrabold uppercase text-[#7b6d63]">Sender</h4>
                     <div className="mt-3 space-y-2 text-[13px] font-semibold text-[#2f241d]">
                       <p>{selectedResponse.name}</p>

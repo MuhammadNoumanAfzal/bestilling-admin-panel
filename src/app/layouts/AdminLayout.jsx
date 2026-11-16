@@ -131,6 +131,7 @@ const navigation = [
     keywords: ["stores", "restaurants", "applications", "onboarding"],
     matchPaths: ["/vendors", "/Vendors"],
   },
+  { label: "Contracts", to: "/contracts", icon: FileText, description: "Review vendor agreements and signing authority.", keywords: ["agreement", "signature", "contract"], matchPaths: ["/contracts", "/admin/agreements"] },
   {
     label: "Orders",
     to: "/orders",
@@ -1001,8 +1002,8 @@ export default function AdminLayout() {
             </div>
           </header>
 
-          <main className="min-w-0 overflow-x-hidden px-3 py-4 pb-[calc(7rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-5 lg:py-5 lg:pb-8">
-            {!meta.hidePageHeader && <div className="mb-5 hidden items-start justify-between gap-4 lg:flex">
+          <main className="admin-workspace min-w-0 overflow-x-hidden px-3 py-4 pb-[calc(7rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-5 lg:py-5 lg:pb-8">
+            {!meta.hidePageHeader && !/^\/(?:contracts|admin\/agreements)(?:\/|$)/.test(location.pathname) && <div className="mb-5 hidden items-start justify-between gap-4 lg:flex">
               <div>
                 <h1 className="text-[34px] font-bold tracking-[-0.04em] text-[#18120f]">{tr(meta.title)}</h1>
                 <p className="mt-1 text-[15px] leading-7 text-[#6f645d]">{tr(meta.subtitle)}</p>

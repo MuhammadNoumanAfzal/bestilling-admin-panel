@@ -5,17 +5,17 @@ import { useState } from "react";
 import "./PayoutsTable.css";
 
 const orderStatusClasses = {
-  Delivered: "bg-[#17b84a] text-white",
-  Canceled: "bg-[#d80f0f] text-white",
-  "In progress": "bg-[#ffe8a6] text-[#b78600]",
+  Delivered: "bg-[#eaf7ef] text-[#17623b]",
+  Canceled: "bg-[#fff0ef] text-[#b42e34]",
+  "In progress": "bg-[#fff4d8] text-[#855d08]",
   Unknown: "bg-[#f2eeea] text-[#79685b]",
 };
 
 const paymentStatusClasses = {
   Reserved: "bg-[#eaf5ee] text-[#34734a]",
-  Paid: "bg-[#17b84a] text-white",
-  Canceled: "bg-[#d80f0f] text-white",
-  Pending: "bg-[#ffe8a6] text-[#b78600]",
+  Paid: "bg-[#eaf7ef] text-[#17623b]",
+  Canceled: "bg-[#fff0ef] text-[#b42e34]",
+  Pending: "bg-[#fff4d8] text-[#855d08]",
   Scheduled: "bg-[#eef4ff] text-[#4b74c6]",
   Released: "bg-[#e9fff0] text-[#219653]",
   Reported: "bg-[#eef4ff] text-[#4b74c6]",

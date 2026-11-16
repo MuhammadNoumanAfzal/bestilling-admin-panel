@@ -1,4 +1,5 @@
 import "./DeliveryAreasTable.css";
+import "./DeliveryAreasTable.css";
 import { dt, useDeliveryLanguage } from "../deliveryTranslation.js";
 import { ChevronLeft, ChevronRight, MapPinned, UsersRound } from "lucide-react";
 import { useNavigate } from "react-router-dom";

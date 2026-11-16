@@ -1,0 +1,22 @@
+
+#root .admin-vendors-table { min-width: 1000px; border-collapse: separate; border-spacing: 0; }
+#root .admin-vendors-table thead { background: #f6f3ef; }
+#root .admin-vendors-table th { padding: 16px 14px; color: #5a4c41; font-size: 13px; font-weight: 700; white-space: nowrap; border-bottom: 1px solid #e7ded6; }
+#root .admin-vendors-table td { padding: 18px 14px; font-size: 14px; line-height: 1.55; border-bottom: 1px solid #efe8e1; }
+#root .admin-vendors-table tbody tr:last-child td { border-bottom: 0; }
+#root .admin-vendors-table tbody tr:nth-child(even) { background: #fdfbf9; }
+#root .admin-vendors-table tbody tr:hover { background: #fff6ed; }
+#root .admin-vendors-table :is(td,th):first-child { width: 42px; padding-left: 12px; padding-right: 6px; }
+#root .admin-vendors-table td:nth-child(2) { min-width: 240px; max-width: 320px; }
+#root .admin-vendors-table td:nth-child(2) p:first-child { font-size: 15px; line-height: 1.5; }
+#root .admin-vendors-table td:nth-child(2) p:last-child { font-size: 12px; color: #6b5b50; margin-top: 3px; }
+#root .admin-vendors-table td:nth-child(4) { max-width: 190px; overflow-wrap: anywhere; color: #41362e; }
+#root .admin-vendors-table td:nth-child(9) > button { min-width: 0; padding: 7px 11px; font-size: 12px; border: 1px solid currentColor; border-radius: 8px; white-space: nowrap; }
+#root .admin-vendors-table td:last-child { min-width: 285px; }
+#root .admin-vendors-table .vendor-row-actions { display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 8px; }
+#root .admin-vendors-table .vendor-row-actions > button { min-height: 34px; font-size: 12px; font-weight: 650; border-radius: 8px; }
+#root .admin-vendors-table .vendor-row-actions > button:last-child:has(svg:only-child) { width: 32px; background: #f7f3ef; }
+#root .admin-vendors-table button:focus-visible { outline: 2px solid #c65e2d; outline-offset: 3px; }
+#root .admin-vendors-table td:nth-child(7) { font-variant-numeric: tabular-nums; }
+
+#root .admin-vendors-table .vendor-row-actions > button { flex-shrink: 0; white-space: nowrap; }

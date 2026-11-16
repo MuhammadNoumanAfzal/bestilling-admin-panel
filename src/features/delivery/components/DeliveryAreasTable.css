@@ -1,65 +1,27 @@
-.delivery-areas-table-container {
-  container: delivery-areas / inline-size;
+
+#root .delivery-areas-table thead { background: #f7f4f0; }
+#root .delivery-areas-table th { color: #5b4d42; font-size: 13px; font-weight: 700; padding: 14px 12px; line-height: 1.45; }
+#root .delivery-areas-table td { padding: 15px 12px; font-size: 14px; line-height: 1.5; border-bottom: 1px solid #eee7e0; }
+#root .delivery-areas-table tbody tr:nth-child(even) { background: #fdfbf9; }
+#root .delivery-areas-table tbody tr:hover { background: #fff7ee; }
+#root .delivery-areas-table td:first-child { font-weight: 700; }
+#root .delivery-areas-table td:last-child button { border: 1px solid #ead8c8; background: #fff8f1; padding: 7px 9px; border-radius: 8px; font-size: 12px; white-space: nowrap; }
+#root .delivery-areas-table td:nth-child(5) > span { font-size: 12px; padding: 5px 9px; border-radius: 8px; }
+#root .delivery-areas-table td:nth-child(6) { font-size: 13px; color: #5a4b3e; }
+#root .delivery-toolbar input { border-radius: 8px; background: white; }
+@media(min-width: 1024px) {
+  #root .delivery-toolbar { display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 16px; }
+  #root .delivery-toolbar > div:first-child { display: contents; }
+  #root .delivery-toolbar > div:first-child > label { flex: 1; max-width: none; min-width: 160px; order: 0; }
+  #root .delivery-toolbar > div:last-child { flex-wrap: nowrap; order: 1; }
+  #root .delivery-toolbar > div:first-child > button { order: 2; align-self: center; white-space: nowrap; }
 }
-
-.delivery-areas-table th,
-.delivery-areas-table td {
-  overflow-wrap: anywhere;
-  hyphens: auto;
-  vertical-align: middle;
-}
-
-.delivery-areas-table td button {
-  max-width: 100%;
-}
-
-@container delivery-areas (max-width: 700px) {
-  .delivery-areas-table,
-  .delivery-areas-table tbody,
-  .delivery-areas-table tr {
-    display: block;
-    width: 100%;
-  }
-
-  .delivery-areas-table colgroup {
-    display: none;
-  }
-
-  .delivery-areas-table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  .delivery-areas-table td[data-label] {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 12px;
-    padding: 10px 16px;
-    font-size: 13px;
-    text-align: left;
-  }
-
-  .delivery-areas-table td[data-label]::before {
-    content: attr(data-label);
-    color: #786b63;
-    font-size: 12px;
-    font-weight: 600;
-  }
-
-  .delivery-areas-table td[data-label] > * {
-    min-width: 0;
-    justify-self: start;
-  }
-
-  .delivery-areas-table td button {
-    text-align: left;
-  }
-
-  .delivery-areas-table td[colspan] {
-    display: block;
-  }
+@media(min-width: 768px) {
+  #root .delivery-areas-table col:nth-child(1) { width: 15%; }
+  #root .delivery-areas-table col:nth-child(2) { width: 14%; }
+  #root .delivery-areas-table col:nth-child(3) { width: 14%; }
+  #root .delivery-areas-table col:nth-child(4) { width: 13%; }
+  #root .delivery-areas-table col:nth-child(5) { width: 13%; }
+  #root .delivery-areas-table col:nth-child(6) { width: 16%; }
+  #root .delivery-areas-table col:nth-child(7) { width: 15%; }
 }

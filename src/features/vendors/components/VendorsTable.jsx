@@ -1,3 +1,4 @@
+import "./VendorsTable.css";
 import { vt, useVendorLanguage, vendorDate, vendorNumber } from "../utils/vendorTranslation.js";
 import { useEffect, useRef, useState } from "react";
 import { formatMoney } from "../../../utils/formatMoney.js";
@@ -6,11 +7,11 @@ import { useNavigate } from "react-router-dom";
 import { getVendorDetailPath, getVendorManagementPath } from "../utils/vendorRoutes.js";
 
 const statusClasses = {
-  Active: "bg-[#2b9e62] text-white",
-  "Pending Approval": "bg-[#ffb300] text-[#1d1713]",
-  "Changes Requested": "bg-[#f49b3f] text-[#1d1713]",
-  Suspended: "bg-[#d83f3f] text-white",
-  Rejected: "bg-[#8c8077] text-white",
+  Active: "bg-[#eaf7ef] text-[#17623b]",
+  "Pending Approval": "bg-[#fff5d9] text-[#855d08]",
+  "Changes Requested": "bg-[#fff0df] text-[#974711]",
+  Suspended: "bg-[#fff0ef] text-[#b42e34]",
+  Rejected: "bg-[#f2eeeb] text-[#62534a]",
   Deactivated: "bg-[#d7dde5] text-[#24303d]",
   Deleted: "bg-[#e7eaef] text-[#3f4a59]",
   Unknown: "bg-[#f7f4f2] text-[#6f645d]",
@@ -134,7 +135,7 @@ export default function VendorsTable({
       className="mt-4 overflow-hidden rounded-[14px] border border-[#d9cdc4] bg-white shadow-[0_10px_22px_rgba(56,33,17,0.04)]"
     >
       <div className="w-full overflow-x-auto">
-        <table className="w-full min-w-[720px] border-collapse">
+        <table className="admin-vendors-table w-full border-collapse">
           <thead className="border-b border-[#eee4dd] bg-[#fcfbfa]">
             <tr className="text-left">
               <th className="w-10 px-2 py-4 text-center">
@@ -232,7 +233,7 @@ export default function VendorsTable({
                       </button>
                     </td>
                     <td className="relative px-2 py-4 text-center align-middle">
-                      <div className="flex flex-wrap items-center justify-center gap-1">
+                      <div className="vendor-row-actions">
                         {(row.profileChangeRequests || []).map(request => <button key={request.id} type="button" onClick={() => onReviewProfileChange?.(request)} className="rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-xs font-semibold text-[#b6532b]">{vt("Review changes")}{row.profileChangeRequests.length > 1 ? ` (${request.id})` : ""}</button>)}
                         <button
                           aria-label={vt(getReviewActionLabel(row))}

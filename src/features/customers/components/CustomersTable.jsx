@@ -1,11 +1,12 @@
+import "./CustomersTable.css";
 import { ct, useCustomerLanguage } from "../customerTranslation.js";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight, MoreVertical } from "lucide-react";
 
 const statusClasses = {
-  Active: "bg-[#2b9e62] text-white",
-  Blocked: "bg-[#d83f3f] text-white",
+  Active: "bg-[#eaf7ef] text-[#17623b]",
+  Blocked: "bg-[#fff0ef] text-[#b42e34]",
 };
 
 function PersonCell({ name, email }) {
@@ -59,7 +60,7 @@ export default function CustomersTable({
   return (
     <div className="overflow-hidden rounded-[14px] border border-[#d9cdc4] bg-white shadow-[0_10px_22px_rgba(56,33,17,0.04)] m-4">
       <div className="w-full overflow-x-auto">
-        <table className="w-full min-w-[860px] border-collapse">
+        <table className="admin-customers-table w-full border-collapse">
           <thead className="border-b border-[#eee4dd] bg-[#fcfbfa]">
             <tr className="text-left">
               <th className="px-2 py-4 text-[13px] font-bold text-[#9b8f86] w-32">{ct("Customer ID")}</th>
@@ -124,6 +125,8 @@ export default function CustomersTable({
                     </td>
                     <td className="relative px-2 py-4 text-center align-middle">
                       <button
+                        aria-label={ct("View Details") + ": " + row.name}
+                        aria-expanded={isMenuOpen}
                         onClick={() => setActiveMenuId(activeMenuId === row.id ? null : row.id)}
                         className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#6f655e] transition hover:bg-[#f1e9e2] hover:text-[#1f1711] cursor-pointer"
                         type="button"

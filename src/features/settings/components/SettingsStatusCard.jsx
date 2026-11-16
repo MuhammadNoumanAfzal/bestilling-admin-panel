@@ -5,7 +5,7 @@ import SettingsShellCard from "./SettingsShellCard.jsx";
 export default function SettingsStatusCard({ user }) {
   useSettingsLanguage();
   return (
-    <SettingsShellCard className="min-h-[138px] rounded-[12px] border-[#b7cbff] bg-[#333] p-4 shadow-none">
+    <SettingsShellCard className="settings-account-status min-h-[138px] rounded-[12px] border-[#e7ddd3] bg-white p-4 shadow-none">
       <p className="text-[11px] font-extrabold uppercase tracking-[0.24em] text-[#5c71af]">{st("Platform Status")}</p>
       <div className="mt-2.5 flex items-start gap-2 text-[#d16737]">
         <Circle className="mt-[6px] shrink-0" size={8} fill="currentColor" strokeWidth={0} />

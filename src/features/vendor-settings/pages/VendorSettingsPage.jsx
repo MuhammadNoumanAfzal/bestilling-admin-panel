@@ -1,3 +1,4 @@
+import "./VendorSettingsPage.css";
 import { vst, useVendorSettingsLanguage, vendorSettingsError, vendorSettingsDialog, vendorSettingsMeta } from "../vendorSettingsTranslation.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -596,7 +597,7 @@ function getNextSortOrder(items = []) {
 }
 
 function IconImageField({ field, value, onChange, onUpload, uploading }) {
-  return <div className="space-y-1">
+  return <div className="taxonomy-icon-field space-y-1">
     <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#8d7c70]">{vst(field.label)}</p>
     <div className="flex min-h-11 items-center gap-3 rounded-[12px] border border-[#dfd2c8] bg-white p-2">
       {value ? <img alt="" className="h-10 w-10 rounded-[9px] border border-[#eadfd6] object-cover" src={value} /> : <span className="inline-flex h-10 w-10 items-center justify-center rounded-[9px] bg-[#fff2e8] text-[#cf6e38]"><ImagePlus size={17} /></span>}
@@ -693,7 +694,7 @@ function SectionCard({
   const isSavingCreate = savingKey === `${section.key}:create`;
 
   return (
-    <section className="overflow-hidden rounded-[24px] border border-[#e6dad0] bg-white shadow-[0_20px_55px_rgba(49,30,19,0.06)]">
+    <section className="vendor-taxonomy-section overflow-hidden rounded-[24px] border border-[#e6dad0] bg-white shadow-[0_20px_55px_rgba(49,30,19,0.06)]">
       <div className={`bg-gradient-to-br ${section.color} px-4 py-4 sm:px-5 sm:py-5`}>
         <div className="flex items-start gap-4">
           <span
@@ -715,7 +716,7 @@ function SectionCard({
         </div>
 
         {section.canCreate !== false ? (
-          <>
+          <div className="taxonomy-create-row">
             <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {section.fields.map((field) => (
                 <div className={field.type === "checkbox" ? "sm:self-end" : ""} key={field.key}>
@@ -740,7 +741,7 @@ function SectionCard({
                 {isSavingCreate ? vst("Saving...") : vst(section.addLabel)}
               </button>
             </div>
-          </>
+          </div>
         ) : (
           <div className="mt-5 rounded-[14px] border border-[#eadfd6] bg-white/80 px-4 py-3 text-[12px] leading-5 text-[#786b63]">
             {vst("This list is intentionally locked. Vendors can only use the approved platform options shown below.")}
@@ -867,6 +868,7 @@ export default function VendorSettingsPage() {
     currencies: [],
   });
   const [drafts, setDrafts] = useState(createDraftState);
+  const [activeSection, setActiveSection] = useState("categories");
   const [editingState, setEditingState] = useState({
     sectionKey: "",
     itemId: "",
@@ -1008,6 +1010,7 @@ export default function VendorSettingsPage() {
   );
 
   function scrollToSection(sectionKey) {
+    setActiveSection(sectionKey);
     const target = sectionRefs.current[sectionKey];
 
     if (!target) {
@@ -1233,7 +1236,7 @@ export default function VendorSettingsPage() {
   }
 
   return (
-    <div className="space-y-5 overflow-x-hidden">
+    <div className="vendor-taxonomy-workspace space-y-5 overflow-x-hidden">
       <section className="overflow-hidden rounded-[24px] border border-[#eaded3] bg-[linear-gradient(135deg,#fff6ef_0%,#fffdfa_50%,#f8fbff_100%)] p-4 shadow-[0_24px_60px_rgba(49,30,19,0.06)] sm:rounded-[28px] sm:p-6">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-[820px]">
@@ -1254,7 +1257,7 @@ export default function VendorSettingsPage() {
           </button>
         </div>
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="vendor-settings-summary mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {stats.map((item) => (
             <StatCard
               key={item.id}
@@ -1265,6 +1268,7 @@ export default function VendorSettingsPage() {
         </div>
       </section>
 
+      <nav className="taxonomy-section-nav" aria-label={vst("Vendor Settings Master Data")}>{VISIBLE_SECTION_GROUPS.flatMap(group => group.sectionKeys).map(key => <button key={key} type="button" aria-pressed={activeSection === key} onClick={() => setActiveSection(key)}>{vst(SECTION_MAP[key].title)}<span>{taxonomy[key]?.length || 0}</span></button>)}</nav>
       {isLoading ? (
         <div className="grid gap-5">
           {VISIBLE_SECTION_CONFIG.map((section) => (
@@ -1275,7 +1279,7 @@ export default function VendorSettingsPage() {
           ))}
         </div>
       ) : (
-        VISIBLE_SECTION_GROUPS.map((group) => (
+        VISIBLE_SECTION_GROUPS.filter(group => group.sectionKeys.includes(activeSection)).map((group) => (
           <section
             className="rounded-[22px] border border-[#e7ddd4] bg-[#fffdfb] p-4 shadow-[0_20px_55px_rgba(49,30,19,0.05)] sm:rounded-[26px] sm:p-5"
             key={group.key}
@@ -1288,7 +1292,7 @@ export default function VendorSettingsPage() {
             </div>
 
             <div className="grid gap-5">
-              {group.sectionKeys.map((sectionKey) => {
+              {group.sectionKeys.filter(key => key === activeSection).map((sectionKey) => {
                 const section = SECTION_MAP[sectionKey];
 
                 return (

@@ -46,9 +46,9 @@ export default function CustomersToolbar({
   }));
 
   return (
-    <div ref={toolbarRef} className="flex flex-col gap-4 border-b border-[#e7ddd5] bg-[#fcfbfa] p-4 select-none">
+    <div ref={toolbarRef} className="customers-toolbar flex flex-col gap-4 border-b border-[#e7ddd5] bg-[#fcfbfa] p-4 select-none">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="relative flex-1 min-w-0 max-w-sm">
+        <div className="customer-search relative flex-1 min-w-0 max-w-sm">
           <input
             type="text"
             value={searchTerm}
@@ -63,7 +63,7 @@ export default function CustomersToolbar({
 
         <button
           onClick={onResetFilters}
-          className="inline-flex h-9 items-center justify-center rounded-[8px] border border-[#d8ccc2] bg-white px-4 text-[12px] font-bold text-[#4d423b] transition hover:bg-[#faf9f8] cursor-pointer outline-none self-end md:self-auto"
+          className="customer-clear inline-flex h-9 items-center justify-center rounded-[8px] border border-[#d8ccc2] bg-white px-4 text-[12px] font-bold text-[#4d423b] transition hover:bg-[#faf9f8] cursor-pointer outline-none self-end md:self-auto"
           type="button"
         >{ct("Clear Filters")}{" "}</button>
       </div>
@@ -103,7 +103,7 @@ export default function CustomersToolbar({
           )}
         </div>
 
-        <div className="relative min-w-[220px] flex-1 sm:max-w-[280px] sm:flex-none">
+        <div className="customer-city relative min-w-0 flex-1 sm:max-w-[280px] sm:flex-none">
           <input
             className="h-9 w-full rounded-[8px] border border-[#d8ccc2] bg-white pl-9 pr-4 text-[12px] font-semibold text-[#4d423b] outline-none transition placeholder:text-[#8c8077] focus:border-[#cf6e38] focus:shadow-[0_0_0_3px_rgba(207,110,56,0.12)]"
             list="customer-city-filter-options"

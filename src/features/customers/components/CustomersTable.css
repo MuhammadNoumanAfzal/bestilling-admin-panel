@@ -1,0 +1,44 @@
+
+#root .admin-customers-table { width: 100%; min-width: 0; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+#root .admin-customers-table thead { background: #f7f4f0; }
+#root .admin-customers-table th { padding: 14px 12px; color: #5b4d42; font-size: 13px; font-weight: 700; border-bottom: 1px solid #e7ded6; }
+#root .admin-customers-table td { padding: 16px 12px; font-size: 14px; line-height: 1.55; border-bottom: 1px solid #eee7e0; vertical-align: middle; overflow-wrap: anywhere; }
+#root .admin-customers-table tbody tr:last-child td { border-bottom: 0; }
+#root .admin-customers-table tbody tr:nth-child(even) { background: #fdfbf9; }
+#root .admin-customers-table tbody tr:hover { background: #fff7ee; }
+#root .admin-customers-table :is(th,td):nth-child(1) { width: 9%; }
+#root .admin-customers-table :is(th,td):nth-child(2) { width: 25%; }
+#root .admin-customers-table :is(th,td):nth-child(3) { width: 16%; }
+#root .admin-customers-table :is(th,td):nth-child(4) { width: 13%; }
+#root .admin-customers-table :is(th,td):nth-child(5) { width: 10%; text-align: center; }
+#root .admin-customers-table :is(th,td):nth-child(6) { width: 12%; text-align: right; font-variant-numeric: tabular-nums; }
+#root .admin-customers-table :is(th,td):nth-child(7) { width: 10%; }
+#root .admin-customers-table :is(th,td):nth-child(8) { width: 5%; padding-left: 4px; padding-right: 8px; }
+#root .admin-customers-table th:last-child { font-size: 0; }
+#root .admin-customers-table td:nth-child(2) p:first-child { font-size: 14px; line-height: 1.5; white-space: normal; }
+#root .admin-customers-table td:nth-child(2) p:last-child { font-size: 12px; line-height: 1.5; color: #6a5b4f; margin-top: 3px; }
+#root .admin-customers-table td:nth-child(7) > span { min-width: 0; padding: 6px 9px; font-size: 12px; border-radius: 8px; white-space: nowrap; }
+#root .admin-customers-table td:last-child > button { width: 30px; height: 30px; border-radius: 8px; border: 1px solid #e8dfd6; background: #fff; }
+#root .admin-customers-table button:focus-visible { outline: 2px solid #c65e2e; outline-offset: 3px; }
+@media(max-width: 1000px) {
+  #root .admin-customers-table :is(th,td):nth-child(4) { display: none; }
+  #root .admin-customers-table :is(th,td) { padding-left: 8px; padding-right: 8px; }
+}
+@media(max-width: 640px) {
+  #root .admin-customers-table :is(th,td):nth-child(3), #root .admin-customers-table :is(th,td):nth-child(5) { display: none; }
+  #root .admin-customers-table td:nth-child(2) p:last-child { display: none; }
+  #root .admin-customers-table :is(th,td):nth-child(2) { width: 35%; }
+  #root .admin-customers-table :is(th,td):nth-child(6) { width: 22%; }
+  #root .admin-customers-table :is(th,td):nth-child(7) { width: 20%; }
+  #root .admin-customers-table :is(th,td):nth-child(8) { width: 12%; }
+}
+
+@media (min-width: 1024px) {
+  #root .customers-toolbar { display: grid; grid-template-columns: minmax(220px,1fr) auto minmax(160px,220px) auto; align-items: center; gap: 10px; }
+  #root .customers-toolbar > div { display: contents; }
+  #root .customers-toolbar .customer-search { max-width: none; grid-column: 1; grid-row: 1; }
+  #root .customers-toolbar .customer-clear { grid-column: 4; grid-row: 1; white-space: nowrap; }
+  #root .customers-toolbar .customer-city { max-width: none; width: 100%; grid-column: 3; grid-row: 1; }
+  #root .customers-toolbar > div:last-child > div:first-child { grid-column: 2; grid-row: 1; }
+  #root .customers-toolbar > div:last-child > div:first-child > button { white-space: nowrap; }
+}

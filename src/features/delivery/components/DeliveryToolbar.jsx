@@ -106,7 +106,7 @@ export default function DeliveryToolbar({
   const isAllActive = !searchTerm && !statusFilter && !regionFilter && !cityFilter;
 
   return (
-    <div className="flex flex-col gap-5 border-b border-[#e7ddd5] px-4 py-4 pb-5">
+    <div className="delivery-toolbar flex flex-col gap-5 border-b border-[#e7ddd5] px-4 py-4 pb-5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <label className="relative w-full max-w-[340px]">
           <input

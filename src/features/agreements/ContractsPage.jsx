@@ -1,8 +1,23 @@
-import { ag, useAgreementLanguage, agreementDate } from "./agreementTranslations.js";
-import "./AdminAgreements.css";
-import { useRef, useState } from "react";
+import { useState, useRef } from "react";
 import { Link } from "react-router-dom";
-import { FileCheck2, Search } from "lucide-react";
+import {
+  FileCheck2,
+  Search,
+
+  RefreshCw,
+  Clock,
+
+  CheckCircle2,
+  XCircle,
+
+  ChevronLeft,
+  ChevronRight,
+  Send,
+
+
+} from "lucide-react";
+
+import { ag, useAgreementLanguage, agreementDate } from "./agreementTranslations.js";
 import useAgreementData from "./useAgreementData";
 import { agreementRequest } from "./agreementApi";
 import { statuses } from "./agreementModel";
@@ -10,22 +25,22 @@ import {
   StatusBadge,
   ServiceNotice,
   ErrorNotice,
-  inputClass,
-  buttonClass,
+
 } from "./AgreementUi";
-import TemplateDialog from "./TemplateDialog";
+
 export default function ContractsPage() {
   useAgreementLanguage();
-  const [search, setSearch] = useState(""),
-    [draft, setDraft] = useState(""),
-    [status, setStatus] = useState(""),
-    [page, setPage] = useState(1),
-    [template, setTemplate] = useState(false),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState(""),
-    [notice, setNotice] = useState(""),
-    [confirmReminders, setConfirmReminders] = useState(false);
+  const [search, setSearch] = useState("");
+  const [draft, setDraft] = useState("");
+  const [status, setStatus] = useState("");
+  const [page, setPage] = useState(1);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [confirmReminders, setConfirmReminders] = useState(false);
+
   const pending = useRef(false);
+
   const {
     data,
     loading,
@@ -37,6 +52,7 @@ export default function ContractsPage() {
     status: status || null,
     page,
   });
+
   async function remind() {
     if (pending.current || !confirmReminders) return;
     pending.current = true;
@@ -48,7 +64,7 @@ export default function ContractsPage() {
       });
       setNotice(
         result.queuedCount +
-          ag(" reminder emails queued. Delivery will be retried server-side if needed."),
+          ag(" reminder emails queued. Delivery will be retried server-side if needed.")
       );
       setConfirmReminders(false);
     } catch (e) {
@@ -58,119 +74,197 @@ export default function ContractsPage() {
       setBusy(false);
     }
   }
+
+  const statItems = [
+    {
+      key: "pendingSignature",
+      label: ag("Pending signature"),
+      icon: Clock,
+      subtext: "Awaiting vendor sign",
+    },
+    {
+      key: "pendingApproval",
+      label: ag("Waiting for approval"),
+      icon: FileCheck2,
+      subtext: "Ready for review",
+    },
+    {
+      key: "active",
+      label: ag("Active"),
+      icon: CheckCircle2,
+      subtext: "Fully approved",
+    },
+    {
+      key: "rejected",
+      label: ag("Rejected"),
+      icon: XCircle,
+      subtext: "Needs re-signing",
+    },
+  ];
+
   return (
-    <div className="admin-contracts-page mx-auto max-w-7xl space-y-5 pb-8">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#a76642]">
-            <FileCheck2 size={16} />{ag("Vendor onboarding")}</p>
-          <h1 className="text-3xl font-bold text-[#302923]">{ag("Vendor contracts")}</h1>
-          <p className="mt-2 text-sm text-[#7d7066]">{ag("Review signatures, verify authority and manage agreement versions.")}</p>
+    <div className="mx-auto max-w-7xl space-y-5 pb-10">
+      {/* Executive Compact Header in Warm Orange Theme */}
+      <header className="relative overflow-hidden rounded-[20px] border border-[#ecdacb] bg-gradient-to-br from-white via-[#fffdfa] to-[#fff6ee] p-5 sm:p-6 shadow-[0_10px_32px_rgba(53,34,20,0.06)]">
+
+        <div className="flex flex-col gap-3.5">
+          <div className="inline-flex items-center gap-1.5 self-start rounded-full border border-[#efc5b1] bg-[#fff4ec] px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#cf6e38]">
+
+            <span>{ag("Vendor onboarding")}</span>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 className="text-[24px] sm:text-[30px] font-semibold tracking-[-0.035em] text-[#18120f]">
+                {ag("Vendor contracts")}
+              </h1>
+              <p className="mt-1 text-[13px] sm:text-[14px] leading-relaxed text-[#6f645d]">
+                {ag("Review signatures, verify authority and manage agreement versions.")}
+              </p>
+            </div>
+          </div>
         </div>
-        <button
-          disabled={!enabled || busy}
-          onClick={() => setTemplate(true)}
-          className={buttonClass}
-        >{ag("Upload new version")}</button>
       </header>
+
       {!enabled ? (
         <ServiceNotice />
       ) : (
         <>
           {error && <ErrorNotice message={error} />}
           {notice && (
-            <p
+            <div
               role="status"
-              className="rounded-xl bg-green-50 p-4 text-sm text-green-900"
+              className="flex items-center gap-2.5 rounded-[14px] border border-[#dbe9df] bg-[#eef8f1] p-4 text-[13px] font-bold text-[#287946] shadow-xs"
             >
-              {ag(notice)}
-            </p>
+              <CheckCircle2 size={18} className="shrink-0 text-[#287946]" />
+              <p>{ag(notice)}</p>
+            </div>
           )}
-          <div className="contract-stats grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {[
-              ["pendingSignature", ag("Pending signature")],
-              ["pendingApproval", ag("Waiting for approval")],
-              ["active", ag("Active")],
-              ["rejected", ag("Rejected")],
-            ].map(([key, label]) => (
-              <div
-                key={key}
-                data-status={key}
-                className="rounded-xl border border-[#e7dfd7] bg-white p-4"
-              >
-                <p className="text-xs text-[#897363]">{ag(label)}</p>
-                <p className="mt-2 text-2xl font-semibold">
-                  {loading || !data ? "--" : data.counts[key]}
-                </p>
-              </div>
-            ))}
+
+          {/* 4 Compact Orange Shade Stat Cards according to theme */}
+          <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+            {statItems.map(({ key, label, icon: StatIcon, subtext }) => {
+              const count = loading || !data ? "--" : data.counts?.[key] ?? 0;
+              return (
+                <div
+                  key={key}
+                  className="group flex flex-col justify-between gap-3 rounded-[16px] border border-[#eddcd0] bg-gradient-to-b from-[#fffaf6] to-white p-4 shadow-[0_4px_14px_rgba(55,31,13,0.04)] transition hover:-translate-y-0.5 hover:border-[#cf6e38]/60 hover:shadow-[0_10px_22px_rgba(55,31,13,0.08)]"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#fff0e7] text-[#cf6e38] border border-[#efc5b1] shadow-xs">
+                      <StatIcon size={18} strokeWidth={2.3} />
+                    </div>
+                    <span className="text-[11px] font-bold text-[#a76642]">
+                      {subtext}
+                    </span>
+                  </div>
+
+                  <div>
+                    <p className="text-[12px] font-bold text-[#786c63]">{label}</p>
+                    <p className="mt-1 text-[26px] sm:text-[28px] font-black leading-none text-[#18120f]">
+                      {count}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
-          <div className="contracts-toolbar flex flex-wrap items-end justify-between gap-4 rounded-xl border border-[#e7dfd7] bg-white p-4">
+
+          {/* Compact Toolbar: Search, Filters & Refresh */}
+          <div className="flex flex-wrap items-center justify-between gap-3.5 rounded-[16px] border border-[#ecdacb] bg-white p-4 shadow-[0_4px_14px_rgba(55,31,13,0.03)]">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 setPage(1);
                 setSearch(draft.trim());
               }}
-              className="flex flex-wrap items-end gap-3"
+              className="flex flex-wrap items-center gap-3 flex-1"
             >
-              <label className="text-xs">{ag("Search vendors")}<input
-                  className={inputClass}
+              <div className="relative min-w-[220px] flex-1">
+                <Search
+                  size={15}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#a4988f]"
+                />
+                <input
+                  className="w-full rounded-[10px] border border-[#ded5cb] bg-white py-2 pl-10 pr-3.5 text-[13px] text-[#231913] outline-none transition placeholder:text-[#a89d93] focus:border-[#cf6e38] focus:ring-3 focus:ring-[#cf6e38]/15"
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   placeholder={ag("Company or organisation number")}
                 />
-              </label>
-              <button className={buttonClass}>
-                <Search size={15} />{ag("Search")}</button>
-              <label className="text-xs">{ag("Status")}<select
-                  value={status}
-                  onChange={(e) => {
-                    setStatus(e.target.value);
-                    setPage(1);
-                  }}
-                  className={inputClass}
-                >
-                  <option value="">{ag("All statuses")}</option>
-                  {Object.entries(statuses).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              </div>
+
+              <select
+                value={status}
+                onChange={(e) => {
+                  setStatus(e.target.value);
+                  setPage(1);
+                }}
+                className="rounded-[10px] border border-[#ded5cb] bg-white px-3.5 py-2 text-[13px] font-semibold text-[#54463c] outline-none transition focus:border-[#cf6e38] cursor-pointer"
+              >
+                <option value="">{ag("All statuses")}</option>
+                {Object.entries(statuses).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#cf6e38] to-[#d96834] hover:from-[#b85a29] hover:to-[#c25827] px-4 py-2 text-[13px] font-bold text-white shadow-xs transition cursor-pointer"
+              >
+                <Search size={14} />
+                <span>{ag("Search")}</span>
+              </button>
             </form>
+
             <button
               type="button"
               onClick={refresh}
-              className="text-sm underline"
-            >{ag("Refresh")}</button>
+              className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#ecdacb] bg-white px-3.5 py-2 text-[12px] font-bold text-[#cf6e38] shadow-xs transition hover:border-[#cf6e38] hover:bg-[#fff9f5] cursor-pointer"
+            >
+              <RefreshCw size={13} />
+              <span>{ag("Refresh")}</span>
+            </button>
           </div>
-          <div className="contracts-reminders rounded-xl border border-[#e7dfd7] bg-white p-4">
-            <label className="flex items-start gap-2 text-xs leading-5">
+
+          {/* Compact Reminders Action Bar in Warm Orange Theme */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[#efc5b1] bg-gradient-to-r from-[#fff9f5] via-[#fffbf7] to-white p-3.5 shadow-2xs">
+            <label className="flex items-center gap-2.5 text-[12px] font-medium text-[#54463c] cursor-pointer">
               <input
                 type="checkbox"
                 checked={confirmReminders}
                 onChange={(e) => setConfirmReminders(e.target.checked)}
                 disabled={busy}
-              />{ag("Send reminders to all vendors pending signature, across all filters.")}</label>
+                className="h-4 w-4 rounded accent-[#cf6e38] cursor-pointer"
+              />
+              <span>{ag("Send reminders to all vendors pending signature, across all filters.")}</span>
+            </label>
             <button
               type="button"
               onClick={remind}
               disabled={busy || !confirmReminders}
-              className={buttonClass + " mt-3"}
-            >{ag("Send reminders to pending")}</button>
+              className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#cf6e38] to-[#d96834] hover:from-[#b85a29] hover:to-[#c25827] px-3.5 py-1.5 text-[12px] font-bold text-white shadow-xs transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            >
+              <Send size={13} />
+              <span>{ag("Send reminders to pending")}</span>
+            </button>
           </div>
+
+          {/* Contracts Table */}
           {loading ? (
-            <p role="status">{ag("Loading contracts...")}</p>
+            <div className="flex flex-col items-center justify-center gap-3 rounded-[18px] border border-[#ecdacb] bg-white p-12 text-center shadow-xs">
+              <RefreshCw size={28} className="animate-spin text-[#cf6e38]" />
+              <p className="text-[13px] font-bold text-[#6f645d]">{ag("Loading contracts...")}</p>
+            </div>
           ) : loadError ? (
             <ErrorNotice message={loadError} retry={refresh} />
           ) : (
             data && (
               <>
-                <div className="overflow-x-auto rounded-2xl border border-[#e7dfd7] bg-white">
-                  <table className="contracts-table w-full text-left text-sm">
-                    <thead className="bg-[#faf7f3] text-xs text-[#907966]">
+                <div className="overflow-x-auto rounded-[18px] border border-[#ecdacb] bg-white shadow-[0_6px_20px_rgba(55,31,13,0.04)]">
+                  <table className="w-full text-left text-sm">
+                    <thead className="bg-[#faf6f2] text-[12px] font-bold uppercase tracking-wider text-[#786c63] border-b border-[#eee5dc]">
                       <tr>
                         {[
                           ag("Vendor"),
@@ -181,75 +275,83 @@ export default function ContractsPage() {
                           ag("Date"),
                           ag("Action"),
                         ].map((h) => (
-                          <th className="px-4 py-4 font-semibold" key={h}>
+                          <th className="px-4 py-3.5 font-extrabold" key={h}>
                             {h}
                           </th>
                         ))}
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody className="divide-y divide-[#f0e4da]">
                       {data.items.map((a) => (
-                        <tr key={a.id} className="border-t border-[#eee6de]">
-                          <td className="px-4 py-4 font-semibold">
+                        <tr key={a.id} className="transition hover:bg-[#fff9f5]">
+                          <td className="px-4 py-3.5 font-bold text-[#18120f]">
                             {a.companyName}
                           </td>
-                          <td className="px-4 py-4">{a.organisationNumber || ag("Not provided")}</td>
-                          <td className="px-4 py-4">
+                          <td className="px-4 py-3.5 font-mono text-[13px] text-[#54463c]">
+                            {a.organisationNumber || ag("Not provided")}
+                          </td>
+                          <td className="px-4 py-3.5 text-[#54463c]">
                             {a.signer?.fullName || ag("Not signed")}
                           </td>
-                          <td className="px-4 py-4">{a.version}</td>
-                          <td className="px-4 py-4">
+                          <td className="px-4 py-3.5 font-semibold text-[#786c63]">
+                            v{a.version}
+                          </td>
+                          <td className="px-4 py-3.5">
                             <StatusBadge status={a.status} />
                           </td>
-                          <td className="px-4 py-4 text-xs">
+                          <td className="px-4 py-3.5 text-[12px] text-[#786c63]">
                             {agreementDate(a.signedAt || a.sentAt)}
                           </td>
-                          <td className="px-4 py-4">
+                          <td className="px-4 py-3.5">
                             <Link
-                              className="contract-review-link font-semibold text-[#b95d31]"
+                              className="inline-flex items-center gap-1 rounded-[10px] border border-[#efc5b1] bg-[#fff4ec] px-3.5 py-1.5 text-[12px] font-bold text-[#cf6e38] shadow-2xs transition hover:bg-[#cf6e38] hover:text-white cursor-pointer"
                               to={"/contracts/" + encodeURIComponent(a.id)}
-                            >{ag("Review")}</Link>
+                            >
+                              <span>{ag("Review")}</span>
+                            </Link>
                           </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                   {data.items.length === 0 && (
-                    <p className="p-8 text-center text-sm text-[#8d7764]">{ag("No contracts match these filters.")}</p>
+                    <div className="p-10 text-center text-sm font-semibold text-[#8d7764]">
+                      {ag("No contracts match these filters.")}
+                    </div>
                   )}
                 </div>
-                <footer className="flex items-center justify-between text-sm">
-                  <span>{data.totalCount}{" " + ag("agreements")}</span>
-                  <div className="flex items-center gap-4">
+
+                {/* Compact Pagination */}
+                <footer className="flex flex-wrap items-center justify-between gap-3 text-sm text-[#786c63]">
+                  <span className="font-semibold">
+                    {data.totalCount} {ag("agreements")}
+                  </span>
+                  <div className="flex items-center gap-2">
                     <button
                       disabled={page <= 1}
                       onClick={() => setPage((p) => p - 1)}
-                      className="disabled:opacity-40"
-                    >{ag("Previous")}</button>
-                    <span>{ag("Page")}{page}{" " + ag("of") + " "}{Math.max(1, data.pageCount)}
+                      className="inline-flex items-center gap-1 rounded-[8px] border border-[#ecdacb] bg-white px-3 py-1.5 text-[12px] font-bold text-[#54463c] transition hover:border-[#cf6e38] hover:bg-[#fff9f5] hover:text-[#cf6e38] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                    >
+                      <ChevronLeft size={14} />
+                      <span>{ag("Previous")}</span>
+                    </button>
+                    <span className="rounded-lg bg-[#fff4ec] px-3 py-1 text-xs font-bold text-[#cf6e38]">
+                      {ag("Page")} {page} {ag("of")} {Math.max(1, data.pageCount)}
                     </span>
                     <button
                       disabled={page >= data.pageCount}
                       onClick={() => setPage((p) => p + 1)}
-                      className="disabled:opacity-40"
-                    >{ag("Next")}</button>
+                      className="inline-flex items-center gap-1 rounded-[8px] border border-[#ecdacb] bg-white px-3 py-1.5 text-[12px] font-bold text-[#54463c] transition hover:border-[#cf6e38] hover:bg-[#fff9f5] hover:text-[#cf6e38] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                    >
+                      <span>{ag("Next")}</span>
+                      <ChevronRight size={14} />
+                    </button>
                   </div>
                 </footer>
               </>
             )
           )}
         </>
-      )}
-      {template && (
-        <TemplateDialog
-          onClose={() => setTemplate(false)}
-          onPublished={async () => {
-            setNotice(
-              ag("New agreement version published. Existing signed agreements were preserved."),
-            );
-            await refresh();
-          }}
-        />
       )}
     </div>
   );

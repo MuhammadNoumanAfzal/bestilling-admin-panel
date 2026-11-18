@@ -1,6 +1,11 @@
 import i18n from "../../i18n/index.js";
 import { useTranslation } from "react-i18next";
 const nb = {
+ "Agreement rejected": "Avtalen er avvist",
+ "New signing attempt issued": "Nytt signeringsfors\u00f8k opprettet",
+ "Approving...": "Godkjenner...",
+ "Rejecting...": "Avviser...",
+ "Creating signing attempt...": "Oppretter signeringsfors\u00f8k...",
  "Signing email code": "E-postkode for signering",
  "Original document integrity": "Originaldokumentets integritet",
  "Signed document integrity": "Signert dokuments integritet",
@@ -193,7 +198,23 @@ const nb = {
   "PDF must be 10 MB or smaller.": "PDF-filen må være 10 MB eller mindre.",
   "Choose a valid PDF file.": "Velg en gyldig PDF-fil.",
   "Publish an approved English contract PDF for future agreements. Existing signed documents remain unchanged. GoCatering must separately decide which vendors need a new agreement.": "Publiser en godkjent engelsk avtale-PDF for fremtidige avtaler. Eksisterende signerte dokumenter forblir uendret. GoCatering avgjør separat hvilke leverandører som trenger en ny avtale.",
-  " reminder emails queued. Delivery will be retried server-side if needed.": " påminnelser lagt i kø. Serveren forsøker levering på nytt ved behov."
+  " reminder emails queued. Delivery will be retried server-side if needed.": " påminnelser lagt i kø. Serveren forsøker levering på nytt ved behov.",
+  "Contract Status": "Avtalestatus",
+  "Signing Signatory": "Underskriver",
+  "Company Registry": "Foretaksregister",
+  "SHA-256 Fingerprint": "SHA-256-fingeravtrykk",
+  "Audit Trail & History": "Revisjonsspor og fremdrift",
+  "Verification & Approval Center": "Kontroll og godkjenning",
+  "Copy SHA-256 hash": "Kopier SHA-256-sjekksum",
+  "Copied": "Kopiert",
+  "Open Brønnøysund register": "Åpne Brønnøysundregistrene",
+  "Contract Active & Approved": "Avtale aktiv og godkjent",
+  "Vendor Onboarding Service Agreement": "Leverandøravtale for GoCatering",
+  "Original Contract (PDF)": "Opprinnelig avtale (PDF)",
+  "Digital Signature & Verification Record": "Signatur og verifiseringsprotokoll",
+  "Administrative Decision": "Administrativ behandling",
+  "Overview": "Oversikt",
+  "Clauses": "Klausuler"
 };
 Object.assign(nb, {"Company verification failed. Check the organisation number and registered company details before approval.":"Selskapskontrollen mislyktes. Kontroller organisasjonsnummer og registrerte selskapsopplysninger før godkjenning.","A valid organisation number is required before signing. Update company details in vendor settings, then refresh the agreement.":"Et gyldig organisasjonsnummer kreves før signering. Oppdater selskapsopplysningene i innstillingene og last avtalen på nytt.","Please wait before requesting another code or retrying this action.":"Vent før du ber om en ny kode eller prøver handlingen på nytt.","Incorrect verification code. Check your email and try again.":"Feil bekreftelseskode. Sjekk e-posten og prøv igjen.","Your verification code has expired. Request a new code.":"Bekreftelseskoden er utløpt. Be om en ny kode.","This agreement has changed. Refresh its status before continuing.":"Avtalen er endret. Oppdater statusen før du fortsetter.","Confirm that you agree to the contract and are authorised to sign.":"Bekreft at du godtar avtalen og har fullmakt til å signere.","Your PDF is still being prepared. Please try again shortly.":"PDF-en klargjøres fortsatt. Prøv igjen om litt.","Your agreement must be approved before your store can go live.":"Avtalen må være godkjent før butikken kan publiseres.","Unable to complete the agreement request. Please try again.":"Kunne ikke fullføre avtaleforespørselen. Prøv igjen.","Vendor Agreement service is not connected yet. Please contact GoCatering.":"Avtaletjenesten er ikke tilkoblet ennå. Kontakt GoCatering.","The agreement service returned an incomplete response. Please refresh.":"Avtaletjenesten returnerte et ufullstendig svar. Last inn på nytt.","A secure document link is not available.":"En sikker dokumentlenke er ikke tilgjengelig."});
 const enByNb = Object.fromEntries(Object.entries(nb).map(([en,no])=>[no,en]));

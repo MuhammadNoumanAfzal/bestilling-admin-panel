@@ -1,3 +1,4 @@
+import { agreementCheckStatus } from './agreementCheckStatus.js';
 import { ag, useAgreementLanguage, agreementDate } from "./agreementTranslations.js";
 import Swal from "sweetalert2";
 import "./AdminAgreements.css";
@@ -155,12 +156,14 @@ function Review({ id }) {
               </div>
               <aside className="contract-checks space-y-4 rounded-2xl border border-[#e7dfd7] bg-white p-5">
                 <h2 className="font-semibold">{ag("Company and signature checks")}</h2>
+                <p className="text-xs leading-5 text-[#302923]">{ag("Company register checks can run before the vendor opens or signs the document. Signing checks are separate.")}</p>
                 <ul className="divide-y divide-[#eee7df]">
                   {[
                     ["companyFound", ag("Company found in register")],
                     ["companyNameMatches", ag("Company name matches")],
-                    ["emailVerified", ag("Email code verified")],
-                    ["documentIntegrityValid", ag("Document fingerprint matches")],
+                    ["signingOtpStatus", ag("Signing email code")],
+                    ["originalDocumentIntegrityStatus", ag("Original document integrity")],
+                    ["signedDocumentIntegrityStatus", ag("Signed document integrity")],
                   ].map(([key, label]) => (
                     <li
                       key={key}
@@ -168,21 +171,14 @@ function Review({ id }) {
                     >
                       <span>{ag(label)}</span>
                       <span
-                        className={
-                          a.checks?.[key] === true
-                            ? "font-semibold text-green-700"
-                            : a.checks?.[key] === false ? "font-semibold text-red-700 bg-red-50" : "font-semibold text-amber-800"
-                        }
+                        className={agreementCheckStatus(a,key)==='Passed'?'font-semibold text-green-700':agreementCheckStatus(a,key)==='Failed'?'font-semibold text-red-700 bg-red-50':'font-semibold text-amber-800'}
                       >
-                        {a.checks?.[key] === true
-                          ? ag("Passed")
-                          : a.checks?.[key] === false
-                            ? ag("Failed")
-                            : ag("Not verified")}
+                        {ag(agreementCheckStatus(a,key))}
                       </span>
                     </li>
                   ))}
                 </ul>
+                {a.checks?.signingOtpStatus === "VERIFIED" && a.checks?.signingOtpVerifiedAt && <p className="text-xs">{ag("Signing code verified at")}: {agreementDate(a.checks.signingOtpVerifiedAt)}</p>}
                 <div className="rounded-xl border border-[#e7ddd3] bg-[#faf7f2] p-3"><h3 className="text-sm font-semibold">{ag("Registry verification evidence")}</h3><dl className="mt-3 space-y-3 text-xs">
 <div><dt className="font-semibold">{ag("Source")}</dt><dd>{a.checks?.verificationSource || ag("Not provided by server")}</dd></div>
 <div><dt className="font-semibold">{ag("Checked organisation number")}</dt><dd>{a.checks?.checkedOrganisationNumber || ag("Not provided")}</dd></div>

@@ -1,6 +1,18 @@
 import i18n from "../../i18n/index.js";
 import { useTranslation } from "react-i18next";
 const nb = {
+ "Signing email code": "E-postkode for signering",
+ "Original document integrity": "Originaldokumentets integritet",
+ "Signed document integrity": "Signert dokuments integritet",
+ "Not requested": "Ikke forespurt",
+ "Awaiting code verification": "Venter p\u00e5 kodebekreftelse",
+ "Not checked": "Ikke kontrollert",
+ "Not signed yet": "Ikke signert enn\u00e5",
+ "Expired": "Utl\u00f8pt",
+ "Signing code verified at": "Signeringskode bekreftet",
+ "Awaiting signing verification": "Venter p\u00e5 signeringsbekreftelse",
+ "Verification scope unconfirmed": "Kontrollomfang ikke bekreftet",
+ "Company register checks can run before the vendor opens or signs the document. Signing checks are separate.": "Registerkontroller kan utf\u00f8res f\u00f8r leverand\u00f8ren \u00e5pner eller signerer dokumentet. Signeringskontroller er separate.",
   "Vendor Agreement": "Leverandøravtale",
   "Vendor contracts": "Leverandøravtaler",
   "Vendor onboarding": "Leverandørregistrering",

@@ -1,3 +1,4 @@
+import { loginReturnPath } from '../utils/loginReturnPath.js';
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
@@ -23,7 +24,7 @@ export default function LoginPage() {
   }
 
   if (isAuthenticated) {
-    return <Navigate replace to="/dashboard" />;
+    return <Navigate replace to={loginReturnPath(location.state?.from,"/dashboard",window.location.origin)} />;
   }
 
   async function handleLogin() {
@@ -40,7 +41,7 @@ export default function LoginPage() {
     try {
       setIsSubmitting(true);
       await login(form);
-      const nextPath = location.state?.from?.pathname || "/dashboard";
+      const nextPath = loginReturnPath(location.state?.from,"/dashboard",window.location.origin);
       navigate(nextPath, { replace: true });
     } catch (error) {
       await Swal.fire({

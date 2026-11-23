@@ -57,9 +57,9 @@ export function StatusBadge({ status, className = "" }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-[12px] font-bold ${current.bg} ${className}`}
+      className={`inline-flex w-max shrink-0 items-center whitespace-nowrap gap-1.5 rounded-full border px-3.5 py-1 text-[12px] font-bold ${current.bg} ${className}`}
     >
-      <span className={`h-2 w-2 rounded-full ${current.dot}`} />
+      <span className={`h-2 w-2 shrink-0 rounded-full ${current.dot}`} />
       {ag(label)}
     </span>
   );

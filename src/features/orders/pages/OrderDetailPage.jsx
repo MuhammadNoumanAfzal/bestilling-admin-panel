@@ -1,3 +1,4 @@
+import PaymentComplaintReview from '../components/details/PaymentComplaintReview.jsx';
 import { ot, useOrderLanguage, orderDate, orderError } from "../orderTranslation.js";
 import { useEffect, useState } from "react";
 import { formatMoney, parseMoney } from "../../../utils/formatMoney.js";
@@ -364,6 +365,7 @@ export default function OrderDetailPage() {
 
       <section>
         <CommissionPreviewCard preview={commissionPreview} />
+        <PaymentComplaintReview orderId={orderId}/>
       </section>
 
     </div>

@@ -16,6 +16,7 @@ import {
 import AreaCommissionCard from "../components/settings/AreaCommissionCard.jsx";
 import CommissionModal from "../components/settings/CommissionModal.jsx";
 import CommissionSettingsHeroCard from "../components/settings/CommissionSettingsHeroCard.jsx";
+import CommissionCampaigns from "../components/settings/CommissionCampaigns.jsx";
 import DeleteConfirmModal from "../components/settings/DeleteConfirmModal.jsx";
 import VendorCommissionCard from "../components/settings/VendorCommissionCard.jsx";
 
@@ -562,7 +563,8 @@ export default function CommissionSettingsPage() {
         </section>
       ) : null}
 
-      <CommissionSettingsHeroCard onEdit={openGlobalModal} settings={commissionState.globalSettings} />
+      <CommissionSettingsHeroCard onEdit={() => document.getElementById("commission-campaigns")?.scrollIntoView({ behavior: "smooth" })} settings={commissionState.globalSettings} />
+      <CommissionCampaigns currentRate={commissionState.globalSettings.rawRate} onApplied={() => loadCommissionSettings({ silent: true })} />
 
       <section className="grid gap-4 xl:grid-cols-2">
         <VendorCommissionCard

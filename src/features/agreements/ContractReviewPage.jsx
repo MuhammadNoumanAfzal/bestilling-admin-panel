@@ -466,7 +466,13 @@ function Review({ id }) {
                 </section>
 
                 {/* Agreement Terms Reader */}
-                <AgreementText agreement={a} />
+                <div className="flex justify-end">
+                  <button type="button" disabled={busy} onClick={() => action(() => downloadAgreement(a.id, a.approvedAt ? "FINAL" : a.signedAt ? "VENDOR_SIGNED" : "ORIGINAL"), "download-contract")} className="rounded-xl border border-[#dfd5cc] bg-white px-4 py-2 text-sm font-semibold text-[#655143] hover:bg-[#faf6f2] disabled:opacity-40">{ag("Download contract (PDF)")}</button>
+                </div>
+                <details className="overflow-hidden rounded-[20px] border border-[#ecdacb] bg-white">
+                  <summary className="cursor-pointer px-5 py-4 text-sm font-semibold text-[#47392e]">{ag("View full vendor agreement")} ({a.bodySections?.length || 0} {ag("sections")})</summary>
+                  <AgreementText agreement={a} />
+                </details>
 
                 {/* Agreement Audit Progress Timeline */}
                 <AgreementTimeline agreement={a} />

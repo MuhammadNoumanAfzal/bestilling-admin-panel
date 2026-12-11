@@ -2,10 +2,12 @@ import { ag } from "./agreementTranslations.js";
 import { agreementErrorMessage } from "./agreementErrors.js";
 import { executeProtectedGraphqlRequest } from "../../app/api/protectedGraphqlClient";
 import { safeDocumentUrl } from "./agreementModel";
+import i18n from "../../i18n/index.js";
+import { agreementDocumentLanguage } from "./agreementDocumentLanguage.js";
 // Operations validated against the deployed schema; authenticated acceptance testing is still required.
 export const agreementsEnabled =
   import.meta.env.VITE_VENDOR_AGREEMENTS_ENABLED === "true";
-export const agreementFields = `id revision status version title companyName organisationNumber signerEmail sentAt signedAt approvedAt rejectionReason documentSha256 canSign canGoLive bodySections { heading paragraphs } signer { fullName role email } checks { signingOtpStatus signingOtpVerifiedAt originalDocumentIntegrityStatus signedDocumentIntegrityStatus companyFound companyNameMatches emailVerified documentIntegrityValid checkedAt checkedOrganisationNumber registryCompanyName verificationSource verificationMessage } events { id label createdAt }`;
+export const agreementFields = `id revision status version language title companyName organisationNumber signerEmail sentAt signedAt approvedAt rejectionReason documentSha256 canSign canGoLive bodySections { heading paragraphs tables { title headers rows } } signer { fullName role email } checks { signingOtpStatus signingOtpVerifiedAt originalDocumentIntegrityStatus signedDocumentIntegrityStatus companyFound companyNameMatches emailVerified documentIntegrityValid checkedAt checkedOrganisationNumber registryCompanyName verificationSource verificationMessage } events { id label createdAt }`;
 export const documents = {
   vendor: `query VendorAgreement { vendorAgreement { ${agreementFields} } }`,
   list: `query AdminVendorAgreements($search: String, $status: VendorAgreementStatus, $page: Int!) { adminVendorAgreements(search: $search, status: $status, page: $page, pageSize: 20) { totalCount pageCount counts { pendingSignature pendingApproval active rejected } items { ${agreementFields} } } }`,
@@ -53,10 +55,15 @@ export async function agreementRequest(operation, variables = {}) {
   return data[root];
 }
 export async function downloadAgreement(id, kind) {
+  const tab = window.open("", "_blank");
+  if (!tab) throw new Error("Please allow pop-ups to open the agreement.");
+  tab.opener = null;
+  try {
   const result = await agreementRequest("access", {
     input: { agreementId: id, kind },
   });
   const url = safeDocumentUrl(result.url);
   if (!url) throw new Error("A secure document link is not available.");
-  window.location.assign(url);
+  tab.location.replace(agreementDocumentLanguage(url, i18n.resolvedLanguage || i18n.language));
+  } catch (error) { tab.close(); throw error; }
 }

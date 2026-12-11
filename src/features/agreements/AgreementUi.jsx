@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ag, useAgreementLanguage, agreementDate } from "./agreementTranslations.js";
+import AgreementTables from "./AgreementTables";
 import {
 
   Download,
@@ -289,11 +290,12 @@ export function AgreementText({ agreement }) {
                     {section.paragraphs.map((text, j) => (
                       <p
                         key={j}
-                        className="whitespace-pre-line break-words text-[14px] leading-relaxed text-[#54463c]"
+                        className="whitespace-pre-line break-words text-sm leading-7 text-[#75685d]"
                       >
-                        {text}
+                        {formatClauseParagraph(text)}
                       </p>
                     ))}
+                    <AgreementTables tables={section.tables} />
                   </div>
                 </div>
               </div>
@@ -315,6 +317,13 @@ export function AgreementText({ agreement }) {
       </div>
     </article>
   );
+}
+
+function formatClauseParagraph(text) {
+  if (typeof text !== "string") return text;
+  const match = text.match(/^(\d+\.\d+\s+(?:[A-ZÆØÅ][^.:\n]{2,65}\.)?|\d+\.\d+|\([a-z]\)(?=\s)|[A-E]\.\s+[^\n.]+|“[^”]+”)\s*/);
+  if (!match) return text;
+  return <><strong className="font-semibold text-[#2d241e]">{match[1]}</strong>{text.slice(match[1].length)}</>;
 }
 
 export function AgreementTimeline({ agreement }) {

@@ -35,6 +35,7 @@ import {
   resolveAdminNotificationTarget,
 } from "../../features/notifications/api/notificationsApi.js";
 import { useAuth } from "../../features/auth/hooks/useAuth.js";
+import NotificationPopover from "./NotificationPopover";
 
 const GLOBAL_ORDER_SEARCH_QUERY = `
   query AdminLayoutOrderSearch($search: String, $page: Int!, $pageSize: Int!) {
@@ -477,6 +478,9 @@ export default function AdminLayout() {
   const [globalSearchResults, setGlobalSearchResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
   const [notificationUnreadCount, setNotificationUnreadCount] = useState(0);
+  const [notificationItems, setNotificationItems] = useState([]);
+  const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const notificationRef = useRef(null);
   const [supportUnreadCount, setSupportUnreadCount] = useState(0);
   const [pageHeaderAction, setPageHeaderAction] = useState(null);
   const profileMenuRef = useRef(null);
@@ -485,6 +489,12 @@ export default function AdminLayout() {
   const hasPrimedNotificationsRef = useRef(false);
   const previousUnreadCountRef = useRef(0);
   const lastToastNotificationIdRef = useRef("");
+
+  useEffect(() => {
+    function handleEscape(event) { if (event.key === "Escape") setIsNotificationOpen(false); }
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, []);
 
   const meta = useMemo(() => getCurrentMeta(location.pathname), [location.pathname]);
   const initials = useMemo(() => {
@@ -672,6 +682,7 @@ export default function AdminLayout() {
         if (!isMounted || requestId !== latestRequest) return;
 
         setNotificationUnreadCount(count);
+        setNotificationItems(unreadItems.map((item) => ({ ...item, message: extractAttachmentsFromMessage(item.message).message })));
 
         const alert = selectNotificationAlert({
           items: unreadItems,
@@ -734,6 +745,7 @@ export default function AdminLayout() {
 
   useEffect(() => {
     function handleClickOutside(event) {
+      if (!notificationRef.current?.contains(event.target)) setIsNotificationOpen(false);
       if (profileMenuRef.current && !profileMenuRef.current.contains(event.target)) {
         setIsProfileMenuOpen(false);
       }
@@ -906,11 +918,12 @@ export default function AdminLayout() {
                 ) : null}
               </form>
 
-              <div className="ml-auto flex items-center gap-2 border-l border-[#ebe4de] pl-3">
+              <div ref={notificationRef} className="relative ml-auto flex items-center gap-2 border-l border-[#ebe4de] pl-3">
                 <button
                   aria-label={tr("Open notifications")}
+                  aria-expanded={isNotificationOpen}
                   className="relative inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#2f241c] transition hover:bg-[#f5f1ed]"
-                  onClick={() => navigate("/notifications")}
+                  onClick={() => setIsNotificationOpen((open) => !open)}
                   type="button"
                 >
                   <Bell size={16} />
@@ -920,6 +933,7 @@ export default function AdminLayout() {
                     </span>
                   ) : null}
                 </button>
+                {isNotificationOpen ? <NotificationPopover items={notificationItems} unreadCount={notificationUnreadCount} norwegian={i18n.resolvedLanguage?.startsWith("no") || i18n.resolvedLanguage?.startsWith("nb")} onSeeAll={() => { setIsNotificationOpen(false); navigate("/notifications"); }} /> : null}
               </div>
 
               <div className="relative" ref={profileMenuRef}>

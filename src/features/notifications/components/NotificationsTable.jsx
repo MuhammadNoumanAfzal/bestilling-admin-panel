@@ -132,7 +132,7 @@ export default function NotificationsTable({
   const paginationItems = buildPaginationItems(currentPage, totalPages);
 
   return (
-    <div className="m-2 overflow-hidden rounded-[18px] border border-[#e8ddd4] bg-[linear-gradient(180deg,#fffdfb_0%,#ffffff_100%)] p-4 shadow-[0_10px_24px_rgba(45,31,20,0.05)]">
+    <div className="mt-6">
       <div className="space-y-3">
         {rows.length === 0 ? (
           <div className="rounded-[22px] border border-dashed border-[#ddd4cb] bg-white px-6 py-12 text-center text-[15px] font-medium text-[#6f645d]">{nt("No notifications match the current filters.")}</div>

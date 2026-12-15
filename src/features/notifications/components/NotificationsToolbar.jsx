@@ -34,6 +34,7 @@ export default function NotificationsToolbar({
   statusFilter,
   unreadCount = 0,
   markAllDisabled = false,
+  hideMarkAll = false,
 }) {
   useNotificationLanguage();
   const navigate = useNavigate();
@@ -55,7 +56,7 @@ export default function NotificationsToolbar({
         </label>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
+          {!hideMarkAll && <button
             className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#ddd2ca] bg-white px-3.5 text-[13px] font-semibold text-[#3f3530] transition hover:border-[#cf6e38]/50 hover:bg-[#fff9f5]"
             disabled={markAllDisabled}
             onClick={onMarkAllRead}
@@ -65,7 +66,7 @@ export default function NotificationsToolbar({
             <span className="rounded-full bg-[#fff1e8] px-2 py-0.5 text-[11px] font-bold text-[#cf6e38]">
               {unreadCount}
             </span>
-          </button>
+          </button>}
 
           <button
             className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[8px] bg-[#cf6e38] px-3.5 text-[13px] font-bold text-white transition hover:bg-[#bc6030]"

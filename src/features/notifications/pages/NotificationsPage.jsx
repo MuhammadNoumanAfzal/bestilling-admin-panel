@@ -13,9 +13,7 @@ import {
   resolveAdminNotificationTarget,
 } from "../api/notificationsApi.js";
 import NotificationDetailsModal from "../components/NotificationDetailsModal.jsx";
-import NotificationOverviewCard from "../components/NotificationOverviewCard.jsx";
 import NotificationsTable from "../components/NotificationsTable.jsx";
-import NotificationsToolbar from "../components/NotificationsToolbar.jsx";
 import AdminLoadingState from "../../shared/components/AdminLoadingState.jsx";
 
 const PAGE_SIZE = 10;
@@ -94,17 +92,6 @@ function invalidateNotificationCache() {
   }
 }
 
-function buildSummary(pageInfo) {
-  return [
-    {
-      id: "sent",
-      label: "Unread Notifications",
-      value: String(pageInfo.unreadCount || 0),
-      accent: "warm",
-    },
-  ];
-}
-
 export default function NotificationsPage() {
   useNotificationLanguage();
   const navigate = useNavigate();
@@ -113,9 +100,9 @@ export default function NotificationsPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [feedRevision, setFeedRevision] = useState(0);
   const [selectedNotification, setSelectedNotification] = useState(null);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [audienceFilter, setAudienceFilter] = useState("");
-  const [typeFilter, setTypeFilter] = useState("");
+  const searchTerm = "";
+  const audienceFilter = "";
+  const typeFilter = "";
   const [statusFilter, setStatusFilter] = useState("");
   const [rows, setRows] = useState(initialResultRef.current?.items || []);
   const [pageInfo, setPageInfo] = useState(initialResultRef.current?.pageInfo || {
@@ -167,7 +154,6 @@ export default function NotificationsPage() {
 
   const feedMismatch = hasNotificationFeedMismatch({ ...pageInfo, unreadCount: notificationUnreadCount }, { status: statusFilter, search: searchTerm, type: typeFilter });
 
-  const notificationSummary = useMemo(() => buildSummary({ ...pageInfo, unreadCount: notificationUnreadCount }), [pageInfo, notificationUnreadCount]);
   const hasLocalFilters = Boolean(searchTerm.trim() || audienceFilter);
   const visibleTotalItems = hasLocalFilters ? filteredRows.length : pageInfo.totalItems;
 
@@ -405,53 +391,16 @@ export default function NotificationsPage() {
     if (target) navigate(target);
   }
 
-  function handleSummaryCardClick(cardId) {
-    switch (cardId) {
-      case "total":
-        setSearchTerm("");
-        setAudienceFilter("");
-        setTypeFilter("");
-        setStatusFilter("");
-        setCurrentPage(1);
-        break;
-      case "sent":
-        setStatusFilter("UNREAD");
-        setCurrentPage(1);
-        break;
-      default:
-        break;
-    }
-  }
-
   return (
     <>
-      <div className="space-y-5">
-        <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {notificationSummary.map((item) => (
-            <NotificationOverviewCard key={item.id} {...item} onClick={() => handleSummaryCardClick(item.id)} />
-          ))}
-        </section>
-
-        <section className="overflow-hidden rounded-[16px] border border-[#d8ccc2] bg-white">
-          <NotificationsToolbar
-            audienceFilter={audienceFilter}
-            onAudienceFilterChange={setAudienceFilter}
-            onMarkAllRead={handleMarkAllRead}
-            markAllDisabled={feedMismatch || isLoading}
-            onResetFilters={() => {
-              setSearchTerm("");
-              setAudienceFilter("");
-              setTypeFilter("");
-              setStatusFilter("");
-            }}
-            onSearchChange={setSearchTerm}
-            onStatusFilterChange={setStatusFilter}
-            onTypeFilterChange={setTypeFilter}
-            searchTerm={searchTerm}
-            statusFilter={statusFilter}
-            typeFilter={typeFilter}
-            unreadCount={notificationUnreadCount}
-          />
+      <div className="space-y-6">
+        <section className="rounded-[24px] border border-[#ddd4cb] bg-[linear-gradient(180deg,#fffdfb_0%,#ffffff_100%)] p-4 shadow-[0_18px_40px_rgba(28,28,28,0.07)] md:rounded-[28px] md:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#ece4dc] pb-5">
+            <div className="flex max-w-full items-center gap-2 overflow-x-auto rounded-full border border-[#eadfd5] bg-[#fcfaf8] p-1">
+              {[['', 'All'], ['UNREAD', 'Unread'], ['READ', 'Read'], ['ARCHIVED', 'Archived']].map(([value, label]) => <button key={label} type="button" onClick={() => setStatusFilter(value)} className={`rounded-full px-4 py-2 text-sm font-semibold ${statusFilter === value ? 'bg-[#cf6e38] text-white' : 'text-[#5b534c] hover:bg-white'}`}>{nt(label)}{value === 'UNREAD' ? ` (${notificationUnreadCount})` : ''}</button>)}
+            </div>
+            <div className="flex flex-wrap items-center gap-2"><button type="button" onClick={handleMarkAllRead} disabled={feedMismatch || isLoading || !notificationUnreadCount} className="min-h-11 rounded-full border border-[#ead8cb] bg-white px-4 text-sm font-semibold text-[#7a6253] hover:border-[#cf6e38] hover:text-[#cf6e38] disabled:opacity-55">{nt("Mark All Read")}</button><button type="button" onClick={() => navigate("/notifications/create")} className="min-h-11 rounded-full bg-[#cf6e38] px-4 text-sm font-semibold text-white hover:bg-[#bc6030]">{nt("Create Notification")}</button></div>
+          </div>
 
           {loadError ? (
             <div className="border-t border-[#eee4dd] px-4 py-10 text-center text-[15px] font-medium text-[#9f4d33]">

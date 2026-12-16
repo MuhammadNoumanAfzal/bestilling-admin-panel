@@ -90,6 +90,8 @@ export default {
   "Customer Payment Status": "Kundebetalingsstatus",
   "Commission Breakdown": "Provisjonsfordeling",
   "Review the default platform split and high-performing vendor contribution by region.": "Se plattformens standardfordeling og leverandørbidrag etter region.",
+  "Review the default commission and configured area and vendor-specific rates.": "Se standardprovisjonen og de konfigurerte satsene for områder og leverandører.",
+  "Vendor-specific rates": "Leverandørspesifikke satser",
   "Region": "Region",
   "No area commission overrides are configured yet.": "Ingen særskilte områdeprovisjoner er konfigurert ennå.",
   "Vendors": "Leverandører",

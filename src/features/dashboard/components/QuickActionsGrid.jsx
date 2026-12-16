@@ -14,7 +14,7 @@ const iconMap = {
 const fallbackActions = [
   { key: "vendors", route: "/vendors", enabled: true },
   { key: "orders", route: "/orders", enabled: true },
-  { key: "payouts", route: "/payments", enabled: true },
+  { key: "payouts", route: "/payouts", enabled: true },
   { key: "support", route: "/support", enabled: true },
   { key: "reports", route: "/reports", enabled: true },
   { key: "settings", route: "/settings", enabled: true },

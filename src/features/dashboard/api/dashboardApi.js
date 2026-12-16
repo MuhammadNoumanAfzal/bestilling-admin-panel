@@ -57,7 +57,8 @@ function normalizeQuickActionRoute(route) {
 
   switch (stripped) {
     case "/payouts":
-      return "/payments";
+    case "/payments":
+      return "/payouts";
     default:
       return stripped.startsWith("/") ? stripped : `/${stripped}`;
   }

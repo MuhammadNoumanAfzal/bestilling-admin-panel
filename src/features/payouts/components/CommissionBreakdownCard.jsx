@@ -58,7 +58,7 @@ export default function CommissionBreakdownCard({ globalCommissionLabel, globalC
       <div className="flex flex-col gap-3 border-b border-[#e9dfd8] bg-[linear-gradient(180deg,#fff8f2_0%,#fffdfa_100%)] px-5 py-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h2 className="text-[18px] font-bold text-[#221914] sm:text-[20px]">{pt("Commission Breakdown")}</h2>
-          <p className="mt-1.5 text-[14px] leading-6 text-[#7b6f68]">{pt("Review the default platform split and high-performing vendor contribution by region.")}</p>
+          <p className="mt-1.5 text-[14px] leading-6 text-[#7b6f68]">{pt("Review the default commission and configured area and vendor-specific rates.")}</p>
         </div>
 
         <div className="rounded-[16px] border border-[#f2d7c7] bg-white px-4 py-2.5 shadow-[0_8px_20px_rgba(59,33,18,0.05)]">
@@ -84,7 +84,7 @@ export default function CommissionBreakdownCard({ globalCommissionLabel, globalC
         </div>
 
         <div className="px-5 py-3.5">
-          <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-[#8b7d75]">{pt("Vendors")}</p>
+          <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-[#8b7d75]">{pt("Vendor-specific rates")}</p>
           <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
             {hasVendors ? (
               vendors.map((vendor) => <VendorShareRow key={vendor.id} {...vendor} />)

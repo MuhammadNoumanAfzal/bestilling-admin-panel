@@ -17,11 +17,11 @@ export default function VendorsToolbar({
   useVendorLanguage();
   const tabs = [
     { label: "All Vendors", value: "All" },
-    { label: "Top Performing", value: "Top Performing" },
+    { label: "Active", value: "Active" },
     { label: "Pending Approval", value: "Pending Approval" },
     { label: "Changes Requested", value: "Changes Requested" },
-    { label: "Active", value: "Active" },
     { label: "Suspended", value: "Suspended" },
+    { label: "Top Performing", value: "Top Performing" },
   ];
 
   return (

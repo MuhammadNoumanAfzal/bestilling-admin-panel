@@ -100,7 +100,7 @@ function normalizeInquiry(item) {
     email,
     company: item?.company || requester.company || "",
     phone: item?.phone || requester.phone || "",
-    topic: item?.topic || item?.category || item?.subject || "General question",
+    topic: typeof item?.topic === "object" && item.topic !== null ? String(item.topic.id || item.topic.slug || item.topic.label || "") : String(item?.topic || item?.category || item?.subject || "General question"),
     rawStatus,
     status: toContactInquiryDisplayStatus(rawStatus),
     message: item?.message || item?.description || item?.body || "",
@@ -110,6 +110,13 @@ function normalizeInquiry(item) {
     createdAt: normalizeDate(createdAt),
     createdAtLabel: formatDate(createdAt),
   };
+}
+
+export async function getContactTopicLabels() {
+  const response = await fetch(`${getContactRestBaseUrl()}/api/contact/topics`, { headers: { Accept: "application/json" } });
+  const payload = await parseJsonResponse(response);
+  if (!response.ok || !Array.isArray(payload?.topics)) throw new Error("Contact topics unavailable.");
+  return Object.fromEntries(payload.topics.filter(topic => topic?.id && topic?.label).map(topic => [String(topic.id), String(topic.label)]));
 }
 
 function buildQueryString(filters = {}) {

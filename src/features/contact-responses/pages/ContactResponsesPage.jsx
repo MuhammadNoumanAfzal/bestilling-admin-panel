@@ -7,6 +7,7 @@ import AdminLoadingState from "../../shared/components/AdminLoadingState.jsx";
 import {
   getAdminContactInquiriesRequest,
   updateAdminContactInquiryStatusRequest,
+  getContactTopicLabels,
 } from "../api/contactResponsesApi.js";
 
 const PAGE_SIZE = 10;
@@ -48,18 +49,13 @@ function EmptyState({ missingApi }) {
         <Inbox size={22} />
       </div>
       <h3 className="mt-4 text-[16px] font-extrabold text-[#1f1713]">
-        {missingApi ? "Contact response API needed" : "No contact responses found"}
+        {missingApi ? "Contact responses unavailable" : "No contact responses found"}
       </h3>
       <p className="mx-auto mt-2 max-w-[620px] text-[13px] font-medium leading-6 text-[#74685f]">
         {missingApi
-          ? "Backend endpoint GET /api/contact/inquiries was not found. Confirm the admin contact inquiries API is deployed."
+          ? "Contact responses could not be loaded. Please try again later or contact support."
           : "New client contact form submissions will appear here when they match the current filters."}
       </p>
-      {missingApi ? (
-        <div className="mx-auto mt-5 max-w-[720px] rounded-[12px] border border-[#eadfd7] bg-[#fbf8f5] p-4 text-left text-[12px] font-semibold leading-6 text-[#51453d]">
-          Expected fields: id, ticketId, name, email, company, phone, topic, message, status, source, locale, pageUrl, createdAt.
-        </div>
-      ) : null}
     </div>
   );
 }
@@ -78,6 +74,20 @@ export default function ContactResponsesPage() {
   const [loadError, setLoadError] = useState("");
   const [missingApi, setMissingApi] = useState(false);
   const [updatingStatusId, setUpdatingStatusId] = useState("");
+  const [topicLabels, setTopicLabels] = useState({});
+
+  useEffect(() => {
+    let active = true;
+    getContactTopicLabels().then(labels => { if (active) setTopicLabels(labels); }).catch(() => {});
+    return () => { active = false; };
+  }, []);
+
+  function topicLabel(value) {
+    const topic = String(value || "").trim();
+    if (topicLabels[topic]) return topicLabels[topic];
+    if (!topic || /^\d+$/.test(topic)) return "Topic unavailable";
+    return topic.replace(/[_-]+/g, " ").replace(/^\p{L}/u, letter => letter.toLocaleUpperCase());
+  }
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => setDebouncedSearchTerm(searchTerm), 250);
@@ -237,7 +247,7 @@ export default function ContactResponsesPage() {
           >
             <option value="">All topics</option>
             {uniqueTopics.map((topic) => (
-              <option key={topic} value={topic}>{topic}</option>
+              <option key={topic} value={topic}>{topicLabel(topic)}</option>
             ))}
           </select>
           <button
@@ -282,7 +292,7 @@ export default function ContactResponsesPage() {
                       </span>
                       <span className="line-clamp-2 text-[13px] font-medium leading-5 text-[#5f534b]">{item.message}</span>
                       <span className="flex flex-wrap gap-2 text-[11px] font-bold text-[#8b7e75]">
-                        <span>{item.topic}</span>
+                        <span>{topicLabel(item.topic)}</span>
                         <span>{item.createdAtLabel}</span>
                       </span>
                     </button>
@@ -305,7 +315,7 @@ export default function ContactResponsesPage() {
                   <div>
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <h3 className="truncate text-[18px] font-extrabold text-[#18120f]">{selectedResponse.topic}</h3>
+                        <h3 className="break-words text-[18px] font-extrabold text-[#18120f]">{topicLabel(selectedResponse.topic)}</h3>
                         <p className="mt-1 text-[12px] font-semibold text-[#7b6d63]">{selectedResponse.createdAtLabel}</p>
                       </div>
                       <select

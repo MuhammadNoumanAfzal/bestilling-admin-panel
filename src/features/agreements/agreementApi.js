@@ -16,7 +16,7 @@ export const documents = {
   sign: `mutation SignVendorAgreement($input: SignVendorAgreementInput!) { signVendorAgreement(input: $input) { agreement { ${agreementFields} } } }`,
   access: `mutation VendorAgreementDocumentAccess($input: VendorAgreementDocumentAccessInput!) { vendorAgreementDocumentAccess(input: $input) { url expiresAt sha256 } }`,
   review: `mutation ReviewVendorAgreement($input: ReviewVendorAgreementInput!) { reviewVendorAgreement(input: $input) { agreement { ${agreementFields} } } }`,
-  reminder: `mutation SendVendorAgreementReminder($input: SendVendorAgreementReminderInput!) { sendVendorAgreementReminder(input: $input) { queuedCount } }`,
+  reminder: `mutation SendVendorAgreementReminder($input: SendVendorAgreementReminderInput!) { sendVendorAgreementReminder(input: $input) { queuedCount skippedCount notifiedVendorIds } }`,
   template: `mutation PublishVendorAgreementTemplate($input: PublishVendorAgreementTemplateInput!) { publishVendorAgreementTemplate(input: $input) { id version } }`,
   reissue: `mutation ReissueVendorAgreement($input: ReissueVendorAgreementInput!) { reissueVendorAgreement(input: $input) { agreement { ${agreementFields} } } }`,
   live: `mutation ActivateVendorStore($input: ActivateVendorStoreInput!) { activateVendorStore(input: $input) { agreement { ${agreementFields} } } }`,

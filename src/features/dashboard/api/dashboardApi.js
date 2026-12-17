@@ -168,7 +168,19 @@ export async function getAdminDashboardOverviewRequest(filters) {
 }
 
 export async function updateVendorApprovalStatusRequest(input) {
-  const data = await executeProtectedGraphqlRequest(ADMIN_UPDATE_VENDOR_APPROVAL_STATUS_MUTATION, { input });
+  let data;
+  try {
+    data = await executeProtectedGraphqlRequest(ADMIN_UPDATE_VENDOR_APPROVAL_STATUS_MUTATION, { input });
+  } catch (error) {
+    if (/EnumMeta.*(?:not JSON serializable|not JSON serialisable)/i.test(String(error?.message || ""))) {
+      const norwegian = /^(nb|no|nn)/i.test(i18n.resolvedLanguage || i18n.language || "");
+      error.message = norwegian
+        ? "Godkjenningen kunne ikke bekreftes på grunn av en feil i tjenesten. Oppdater siden og kontroller statusen før du prøver igjen. Kontakt kundestøtte hvis feilen fortsetter."
+        : "The approval could not be confirmed because of a service error. Refresh the page and check its status before trying again. Contact support if the issue continues.";
+      error.approvalStatusUnknown = true;
+    }
+    throw error;
+  }
 
   const result = data?.adminUpdateVendorApprovalStatus;
   if (!result?.success || !result?.approval?.id) {

@@ -741,6 +741,14 @@ export async function getAdminVendorMenuDetailRequest(id) {
   return menu;
 }
 
+export async function getAdminOrderProductPreviewRequest(id) {
+  const { PRODUCT_DETAIL_QUERY } = await import("../../vendor-management/queries.js");
+  const data = await executeProtectedGraphqlRequest(PRODUCT_DETAIL_QUERY, { id });
+  const menu = normalizeVendorMenuDetail(data?.product);
+  if (!menu?.id) throw new Error("Unable to load full menu details for this menu.");
+  return menu;
+}
+
 export async function getAdminVendorApplicationReviewRequest(id) {
   const data = await executeProtectedGraphqlRequest(ADMIN_VENDOR_APPLICATION_REVIEW_QUERY, { id });
   const review = normalizeVendorApplicationReview(data?.adminVendorApplicationReview);

@@ -40,12 +40,17 @@ const statIcons = {
 };
 
 export default function DashboardPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { setPageHeaderAction } = useOutletContext();
   function getApprovalFailureText(error) {
     if (error?.isAuthenticationError) {
       return t("adminDashboard.alerts.sessionExpired");
+    }
+    if (/EnumMeta.*(?:not JSON serializable|not JSON serialisable)/i.test(String(error?.message || ""))) {
+      return /^(nb|no|nn)/i.test(i18n.resolvedLanguage || i18n.language || "")
+        ? "Godkjenningen kunne ikke bekreftes på grunn av en feil i tjenesten. Oppdater siden og kontroller statusen før du prøver igjen. Kontakt kundestøtte hvis feilen fortsetter."
+        : "The approval could not be confirmed because of a service error. Refresh the page and check its status before trying again. Contact support if the issue continues.";
     }
 
     const validationErrors = Array.isArray(error?.validationErrors) ? error.validationErrors : [];
@@ -246,7 +251,7 @@ export default function DashboardPage() {
     } catch (error) {
       await Swal.fire({
         icon: "error",
-        title: t(error?.isAuthenticationError ? "adminDashboard.alerts.sessionExpired" : "adminDashboard.alerts.approvalBlocked"),
+        title: error?.approvalStatusUnknown || /EnumMeta.*(?:not JSON serializable|not JSON serialisable)/i.test(String(error?.message || "")) ? (/^(nb|no|nn)/i.test(i18n.resolvedLanguage || i18n.language || "") ? "Status ikke bekreftet" : "Approval status not confirmed") : t(error?.isAuthenticationError ? "adminDashboard.alerts.sessionExpired" : "adminDashboard.alerts.approvalBlocked"),
         text: getApprovalFailureText(error),
         confirmButtonText: t("adminDashboard.common.ok"),
         confirmButtonColor: "#cf6e38",

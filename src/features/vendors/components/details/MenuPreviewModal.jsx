@@ -35,31 +35,32 @@ export default function MenuPreviewModal({ errorMessage, isLoading, menu, onClos
       aria-labelledby={titleId}
       onCancel={(event) => { event.preventDefault(); closeRef.current(); }}
       onClick={(event) => { if (event.target === event.currentTarget) closeRef.current(); }}
-      className="m-auto w-[calc(100%-2rem)] max-w-[560px] max-h-[88dvh] overflow-hidden rounded-[22px] border border-[#e7d9ce] bg-[#fffdfb] p-0 text-[#241a14] shadow-[0_24px_80px_rgba(35,21,12,0.3)] backdrop:bg-[#21150f]/55 backdrop:backdrop-blur-sm"
+      className="m-auto w-[calc(100%-2rem)] max-w-[620px] max-h-[88dvh] overflow-hidden rounded-[24px] border border-[#eaded5] bg-white p-0 text-[#241a14] shadow-[0_24px_80px_rgba(35,21,12,0.25)] backdrop:bg-[#21150f]/55 backdrop:backdrop-blur-sm"
     >
       <div className="flex max-h-[88dvh] flex-col" onClick={(event) => event.stopPropagation()}>
-        <header className="flex shrink-0 items-center justify-between border-b border-[#eee3db] px-5 py-3">
-          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#957968]">{vt("Menu preview")}</span>
+        <header className="flex shrink-0 items-center justify-between border-b border-[#f0e9e3] bg-white px-5 py-4 sm:px-6">
+          <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#a46b4b]">{vt("Menu preview")}</span>
           <button autoFocus type="button" onClick={onClose} aria-label={vt("Close menu preview")} className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f5ece5] text-[#685449] hover:bg-[#ecd9ca] focus-visible:outline-2 focus-visible:outline-[#d46a37]">
             <X size={17} />
           </button>
         </header>
-        <div className="min-h-0 overflow-y-auto overscroll-contain">
-          {image && <img src={image} alt={menu?.title || vt("Menu")} className="h-36 w-full object-cover sm:h-44" onError={(event) => { event.currentTarget.style.display = "none"; }} />}
-          <div className="space-y-4 p-5">
+        <div className="min-h-0 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {image && <img src={image} alt={menu?.title || vt("Menu")} className="h-44 w-full object-cover sm:h-56" onError={(event) => { event.currentTarget.style.display = "none"; }} />}
+          <div className="space-y-5 p-5 sm:p-6">
             <div>
               <div className="mb-2 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-[#8a7162]">
                 {menu?.category && <span>{menu.category}</span>}
                 {menu?.status && <span className="rounded-full border border-[#e9d9cc] bg-[#faf1e9] px-2 py-0.5">{vt(menu.status)}</span>}
               </div>
-              <h2 id={titleId} className="break-words text-[23px] font-extrabold leading-tight tracking-tight">{menu?.title || vt("Menu details")}</h2>
+              <h2 id={titleId} className="break-words text-[24px] font-bold leading-tight tracking-tight text-[#241a14] sm:text-[28px]">{menu?.title || vt("Menu details")}</h2>
             </div>
-            {isLoading ? <p role="status" className="py-6 text-center text-sm text-[#8a7162]">{vt("Loading menu details...")}</p> : errorMessage ? <p role="alert" className="rounded-xl bg-[#fff0eb] p-3 text-sm text-[#a1452d]">{vendorError(errorMessage, "Unable to load full menu details.")}</p> : <>
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#efdaca] bg-[#fff3e9] px-4 py-3">
-                <div><p className="text-[22px] font-extrabold text-[#b95729]">{menu?.price}</p>{menu?.pricingType && <p className="text-xs text-[#8a7162]">{vt(menu.pricingType)}</p>}</div>
-                {Number(menu?.minimumGuests) > 0 && <p className="text-xs font-semibold text-[#685449]">{vt("Minimum")}{" "}{menu.minimumGuests}{" "}{vt("guests")}</p>}
-              </div>
-              {menu?.description && <p className="text-[13px] leading-6 text-[#6b5a4f]">{menu.description}</p>}
+            {isLoading ? <p role="status" className="py-6 text-center text-sm text-[#8a7162]">{vt("Loading menu details...")}</p> : <>
+              {errorMessage && <p role="alert" className="rounded-xl bg-[#fff0eb] p-3 text-sm text-[#a1452d]">{vendorError(errorMessage, "Unable to load full menu details.")}</p>}
+              {menu?.price && <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#f1ded1] bg-[#fff8f3] px-4 py-4 sm:px-5">
+                <div><p className="text-[23px] font-bold leading-none text-[#bd5a2c]">{menu?.price}</p>{menu?.pricingType && <p className="mt-1.5 text-xs font-medium text-[#806f63]">{vt(menu.pricingType)}</p>}</div>
+                {Number(menu?.minimumGuests) > 0 && <p className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#685449]">{vt("Minimum")}{" "}{menu.minimumGuests}{" "}{vt("guests")}</p>}
+              </div>}
+              {menu?.description && <p className="whitespace-pre-line break-words text-[14px] leading-7 text-[#66584e]">{menu.description}</p>}
               {tags.length > 0 && <div className="flex flex-wrap gap-1.5">{tags.map((tag) => <span key={tag} className="rounded-md bg-[#f3eee8] px-2 py-1 text-[11px] text-[#776052]">{tag}</span>)}</div>}
               {menu?.ingredients?.length > 0 && <p className="text-xs leading-5 text-[#6b5a4f]"><strong>{vt("Ingredients:")}{" "}</strong>{menu.ingredients.join(", ")}</p>}
               {menu?.contains && <p className="text-xs leading-5 text-[#6b5a4f]"><strong>{vt("Contains:")}{" "}</strong>{menu.contains}</p>}

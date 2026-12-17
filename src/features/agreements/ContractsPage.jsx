@@ -1,5 +1,6 @@
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
+import Swal from "sweetalert2";
 import {
   FileCheck2,
   Search,
@@ -38,8 +39,18 @@ export default function ContractsPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [confirmReminders, setConfirmReminders] = useState(false);
+  const [selectedAgreementIds, setSelectedAgreementIds] = useState([]);
 
   const pending = useRef(false);
+  const reminderAttempt = useRef(null);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setPage(1);
+      setSearch(draft.trim());
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [draft]);
 
   const {
     data,
@@ -54,19 +65,27 @@ export default function ContractsPage() {
   });
 
   async function remind() {
-    if (pending.current || !confirmReminders) return;
+    if (pending.current || (!confirmReminders && selectedAgreementIds.length === 0)) return;
     pending.current = true;
     setBusy(true);
     setError("");
+    setNotice("");
     try {
+      const scope = confirmReminders ? { allPending: true } : { allPending: false, agreementIds: selectedAgreementIds };
+      const scopeKey = JSON.stringify(scope);
+      if (reminderAttempt.current?.scopeKey !== scopeKey) {
+        reminderAttempt.current = { scopeKey, idempotencyKey: crypto.randomUUID() };
+      }
       const result = await agreementRequest("reminder", {
-        input: { allPending: true, idempotencyKey: crypto.randomUUID() },
+        input: { ...scope, idempotencyKey: reminderAttempt.current.idempotencyKey },
       });
-      setNotice(
-        result.queuedCount +
-          ag(" reminder emails queued. Delivery will be retried server-side if needed.")
-      );
+      const message = `${ag("Reminders queued")}: ${result.queuedCount}. ${ag("Skipped")}: ${result.skippedCount}.`;
+      setNotice(message);
+      void Swal.fire({ toast: true, position: "top-end", icon: "success", title: message, showConfirmButton: false, timer: 5000 });
+      reminderAttempt.current = null;
       setConfirmReminders(false);
+      setSelectedAgreementIds([]);
+      refresh();
     } catch (e) {
       setError(e.message);
     } finally {
@@ -234,7 +253,10 @@ export default function ContractsPage() {
               <input
                 type="checkbox"
                 checked={confirmReminders}
-                onChange={(e) => setConfirmReminders(e.target.checked)}
+                onChange={(e) => {
+                  setConfirmReminders(e.target.checked);
+                  if (e.target.checked) setSelectedAgreementIds([]);
+                }}
                 disabled={busy}
                 className="h-4 w-4 rounded accent-[#cf6e38] cursor-pointer"
               />
@@ -243,11 +265,11 @@ export default function ContractsPage() {
             <button
               type="button"
               onClick={remind}
-              disabled={busy || !confirmReminders}
+              disabled={busy || (!confirmReminders && selectedAgreementIds.length === 0)}
               className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#cf6e38] to-[#d96834] hover:from-[#b85a29] hover:to-[#c25827] px-3.5 py-1.5 text-[12px] font-bold text-white shadow-xs transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               <Send size={13} />
-              <span>{ag("Send reminders to pending")}</span>
+              <span>{confirmReminders ? ag("Send reminders to all pending") : `${ag("Send reminder")} (${selectedAgreementIds.length} ${ag("selected")})`}</span>
             </button>
           </div>
 
@@ -266,6 +288,7 @@ export default function ContractsPage() {
                   <table className="w-full text-left text-sm">
                     <thead className="bg-[#faf6f2] text-[12px] font-bold uppercase tracking-wider text-[#786c63] border-b border-[#eee5dc]">
                       <tr>
+                        <th scope="col" className="px-4 py-3.5 font-extrabold">{ag("Select")}</th>
                         {[
                           ag("Vendor"),
                           ag("Org. no."),
@@ -284,6 +307,22 @@ export default function ContractsPage() {
                     <tbody className="divide-y divide-[#f0e4da]">
                       {data.items.map((a) => (
                         <tr key={a.id} className="transition hover:bg-[#fff9f5]">
+                          <td className="px-4 py-3.5">
+                            {a.status === "PENDING_SIGNATURE" && (
+                              <input
+                                type="checkbox"
+                                aria-label={`${ag("Select reminder for")} ${a.companyName}`}
+                                checked={selectedAgreementIds.includes(a.id)}
+                                disabled={busy}
+                                onChange={(event) => {
+                                  const checked = event.target.checked;
+                                  setConfirmReminders(false);
+                                  setSelectedAgreementIds((ids) => checked ? [...ids, a.id] : ids.filter((id) => id !== a.id));
+                                }}
+                                className="h-4 w-4 accent-[#cf6e38]"
+                              />
+                            )}
+                          </td>
                           <td className="px-4 py-3.5 font-bold text-[#18120f]">
                             {a.companyName}
                           </td>

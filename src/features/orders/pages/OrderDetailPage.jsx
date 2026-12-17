@@ -21,7 +21,7 @@ import OrderItemsTable from "../components/details/OrderItemsTable.jsx";
 import EventInfoCard from "../components/details/EventInfoCard.jsx";
 import OrderSummaryCard from "../components/details/OrderSummaryCard.jsx";
 import { MenuPreviewModal } from "../../vendors/components/details/VendorPublishedMenusSection.jsx";
-import { getAdminVendorMenuDetailRequest } from "../../vendors/api/vendorsApi.js";
+import { getAdminOrderProductPreviewRequest } from "../../vendors/api/vendorsApi.js";
 import AdminLoadingState from "../../shared/components/AdminLoadingState.jsx";
 import {
   getCommissionPreviewForOrderRequest,
@@ -243,13 +243,14 @@ export default function OrderDetailPage() {
       title: item.name,
       primaryImageUrl: item.imageUrl,
       imageUrl: item.imageUrl,
+      price: item.unitPrice,
     });
     setSelectedMenuDetail(null);
     setMenuLoadError("");
     setIsLoadingMenu(true);
 
     try {
-      setSelectedMenuDetail(await getAdminVendorMenuDetailRequest(item.menuId));
+      setSelectedMenuDetail(await getAdminOrderProductPreviewRequest(item.menuId));
     } catch (error) {
       setMenuLoadError(error instanceof Error ? error.message : "Unable to load the full menu details.");
     } finally {

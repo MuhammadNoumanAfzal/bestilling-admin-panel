@@ -27,6 +27,7 @@ export function vt(value, options = {}) {
 
 export function vendorError(error, fallback = "Something went wrong. Please try again.") {
   if (error?.isAuthenticationError) return vt("Your session has expired. Please log in again.");
+  if (error?.approvalStatusUnknown) return error.message;
   const message = error instanceof Error ? error.message : String(error || "");
   return i18n.exists(message, { ns: "adminVendors", keySeparator: false, nsSeparator: false })
     ? vt(message)

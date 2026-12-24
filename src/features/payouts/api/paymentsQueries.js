@@ -284,6 +284,7 @@ export const ADMIN_PAYMENT_FINANCE_CONTRACT_QUERY = `
         payoutProfile {
           id
           vendorId
+          dinteroAccountId dinteroOnboardingStatus dinteroOnboardingStatusLabel dinteroOnboardingStatusLabelEn dinteroOnboardingUrl dinteroApprovalCaseId dinteroOnboardingError dinteroApprovedAt dinteroLastSyncedAt dinteroFormEmailSentAt dinteroIsApproved
           payoutMethod
           bankDetailsVerified
           verificationStatus
@@ -419,6 +420,7 @@ export const ADMIN_VENDOR_PAYOUT_PROFILE_QUERY = `
     adminVendorPayoutProfile(vendorId: $vendorId) {
       id
       vendorId
+      dinteroAccountId dinteroOnboardingStatus dinteroOnboardingStatusLabel dinteroOnboardingStatusLabelEn dinteroOnboardingUrl dinteroApprovalCaseId dinteroOnboardingError dinteroApprovedAt dinteroLastSyncedAt dinteroFormEmailSentAt dinteroIsApproved
       payoutMethod
       bankDetailsVerified
       verificationStatus
@@ -590,6 +592,7 @@ export const APPROVE_VENDOR_PAYOUT_PROFILE_MUTATION = `
       payoutProfile {
         id
         vendorId
+        dinteroAccountId dinteroOnboardingStatus dinteroOnboardingStatusLabel dinteroOnboardingStatusLabelEn dinteroOnboardingUrl dinteroApprovalCaseId dinteroOnboardingError dinteroApprovedAt dinteroLastSyncedAt dinteroFormEmailSentAt dinteroIsApproved
         bankDetailsVerified
         verificationStatus
         verificationNote
@@ -607,6 +610,7 @@ export const REQUEST_VENDOR_PAYOUT_PROFILE_CHANGES_MUTATION = `
       payoutProfile {
         id
         vendorId
+        dinteroAccountId dinteroOnboardingStatus dinteroOnboardingStatusLabel dinteroOnboardingStatusLabelEn dinteroOnboardingUrl dinteroApprovalCaseId dinteroOnboardingError dinteroApprovedAt dinteroLastSyncedAt dinteroFormEmailSentAt dinteroIsApproved
         bankDetailsVerified
         verificationStatus
         verificationNote

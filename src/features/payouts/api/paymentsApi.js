@@ -540,6 +540,7 @@ function normalizeContractInvoice(contract) {
   const settlementHistory = normalizeUnifiedSettlementHistory(contract?.settlementHistory);
   const vendorPayoutProfile = contract?.vendor?.payoutProfile
     ? {
+        ...contract.vendor.payoutProfile,
         id: contract.vendor.payoutProfile.id || "",
         vendorId: contract.vendor.payoutProfile.vendorId || contract.vendor.id || "",
         payoutMethod: contract.vendor.payoutProfile.payoutMethod || "BANK_TRANSFER",
@@ -646,6 +647,7 @@ function normalizeAdminVendorPayoutProfile(profile, fallbackVendorId = "") {
   }
 
   return {
+    ...profile,
     id: profile.id || "",
     vendorId: profile.vendorId || fallbackVendorId || "",
     payoutMethod: profile.payoutMethod || "BANK_TRANSFER",

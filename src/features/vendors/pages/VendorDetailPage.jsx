@@ -21,6 +21,7 @@ import VendorDetailStatCard from "../components/details/VendorDetailStatCard.jsx
 import VendorFinancialPerformanceSection from "../components/details/VendorFinancialPerformanceSection.jsx";
 import VendorPublishedMenusSection from "../components/details/VendorPublishedMenusSection.jsx";
 import VendorPayoutProfileSection from "../components/details/VendorPayoutProfileSection.jsx";
+import DinteroAdminVerification from "../components/details/DinteroAdminVerification.jsx";
 import VendorRecentOrdersSection from "../components/details/VendorRecentOrdersSection.jsx";
 import VendorReviewsSection from "../components/details/VendorReviewsSection.jsx";
 
@@ -547,6 +548,7 @@ export default function VendorDetailPage() {
           onRequestChanges={handleRequestPayoutProfileChanges}
           vendor={vendor}
         />
+        <DinteroAdminVerification vendorId={vendor.id} profile={vendor.payoutProfile} />
       </div>
 
       <div ref={(node) => { sectionRefs.current.reviews = node; }} className="scroll-mt-6">

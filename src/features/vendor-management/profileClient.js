@@ -1,9 +1,9 @@
 import { canonicalId, imageUrl, unwrapMutation } from "./model.js";
 export const PAYOUT_QUERY = `query ManagedVendorPayout($vendorId: ID!) {
-  adminVendorPayoutProfile(vendorId:$vendorId) {id vendorId payoutMethod accountHolderName bankName accountNumber iban swiftBic routingNumber branchName branchCode billingAddress city postalCode country bankDetailsVerified verificationStatus verificationNote}
+  adminVendorPayoutProfile(vendorId:$vendorId) {id vendorId payoutMethod accountHolderName bankName accountNumber iban swiftBic routingNumber branchName branchCode billingAddress city postalCode country bankDetailsVerified verificationStatus verificationNote dinteroAccountId dinteroOnboardingStatus dinteroOnboardingStatusLabel dinteroOnboardingStatusLabelEn dinteroOnboardingUrl dinteroApprovalCaseId dinteroOnboardingError dinteroApprovedAt dinteroLastSyncedAt dinteroFormEmailSentAt dinteroIsApproved}
 }`;
 export const PAYOUT_SAVE = `mutation ManagedVendorBank($input: VendorPayoutProfileInput!) {
-  upsertVendorPayoutProfile(input:$input) {success message payoutProfile {id vendorId verificationStatus}}
+  upsertVendorPayoutProfile(input:$input) {success message payoutProfile {id vendorId bankDetailsVerified verificationStatus dinteroAccountId dinteroOnboardingStatus dinteroOnboardingStatusLabel dinteroOnboardingStatusLabelEn dinteroOnboardingUrl dinteroApprovalCaseId dinteroOnboardingError dinteroApprovedAt dinteroLastSyncedAt dinteroFormEmailSentAt dinteroIsApproved}}
 }`;
 export function createProfileApi(request, base) {
   return {

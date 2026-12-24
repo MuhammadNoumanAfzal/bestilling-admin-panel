@@ -254,6 +254,7 @@ export const ADMIN_VENDOR_PAYOUT_PROFILE_QUERY = `
     adminVendorPayoutProfile(vendorId: $vendorId) {
       id
       vendorId
+      dinteroAccountId dinteroOnboardingStatus dinteroOnboardingStatusLabel dinteroOnboardingStatusLabelEn dinteroOnboardingUrl dinteroApprovalCaseId dinteroOnboardingError dinteroApprovedAt dinteroLastSyncedAt dinteroFormEmailSentAt dinteroIsApproved
       payoutMethod
       bankDetailsVerified
       verificationStatus

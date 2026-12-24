@@ -445,6 +445,7 @@ function normalizeVendorPayoutProfile(profile, fallbackVendorId = "") {
   }
 
   return {
+    ...profile,
     id: profile.id || "",
     vendorId: profile.vendorId || fallbackVendorId || "",
     payoutMethod: profile.payoutMethod || "BANK_TRANSFER",

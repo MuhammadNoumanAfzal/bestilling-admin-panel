@@ -2,9 +2,10 @@ import { pt, usePayoutLanguage } from "../../payoutTranslation.js";
 export default function PaymentDetailsOverviewCard({ label, value }) {
   usePayoutLanguage();
   return (
-    <article className="rounded-[20px] border border-[#e7dacf] bg-[linear-gradient(180deg,#ffffff_0%,#fff9f4_100%)] px-5 py-5 shadow-[0_14px_30px_rgba(55,31,13,0.06)] transition hover:-translate-y-0.5 hover:border-[#dcc1b0] hover:shadow-[0_18px_36px_rgba(55,31,13,0.1)]">
-      <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#8a7b71]">{pt(label)}</p>
-      <p className="mt-3 text-[28px] font-bold leading-none tracking-[-0.05em] text-[#1d1612]">{value}</p>
+    <article className="relative overflow-hidden rounded-[18px] border border-[#eadfd6] bg-white px-5 py-4 shadow-[0_6px_18px_rgba(55,31,13,0.04)] transition hover:-translate-y-0.5 hover:border-[#dfb8a1] hover:shadow-[0_12px_26px_rgba(55,31,13,0.08)]">
+      <span className="absolute inset-x-0 top-0 h-[3px] bg-[linear-gradient(90deg,#cf6e38_0%,#f0a375_100%)]" />
+      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#3a3029]">{pt(label)}</p>
+      <p className="mt-2.5 text-[26px] font-extrabold leading-none tracking-[-0.03em] tabular-nums text-[#14100d]">{value}</p>
     </article>
   );
 }

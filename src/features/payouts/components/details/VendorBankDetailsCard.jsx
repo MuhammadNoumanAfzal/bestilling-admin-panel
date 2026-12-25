@@ -4,9 +4,9 @@ import { BadgeCheck, Building2, Landmark, ShieldCheck } from "lucide-react";
 function DetailCell({ label, value }) {
   usePayoutLanguage();
   return (
-    <div className="rounded-[18px] border border-[#eee3db] bg-[linear-gradient(180deg,#ffffff_0%,#fcfaf8_100%)] px-4 py-4 shadow-[0_8px_18px_rgba(55,31,13,0.04)]">
-      <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#a29388]">{pt(label)}</p>
-      <p className="mt-2 break-words text-[14px] font-semibold leading-6 text-[#1b1512]">
+    <div className="rounded-[16px] border border-[#eee3db] bg-[#fffdfa] px-4 py-3.5">
+      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#2f2722]">{pt(label)}</p>
+      <p className="mt-1.5 break-words text-[14.5px] font-semibold leading-6 text-[#14100d]">
         {value || pt("Not provided")}
       </p>
     </div>
@@ -54,51 +54,66 @@ export default function VendorBankDetailsCard({
   }
 
   return (
-    <section className="overflow-hidden rounded-[24px] border border-[#ddd4cd] bg-white shadow-[0_14px_34px_rgba(55,31,13,0.06)]">
-      <div className="flex flex-col gap-3 border-b border-[#eee5de] bg-[linear-gradient(180deg,#fff8f3_0%,#ffffff_100%)] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2 text-[#221914]">
-          <Landmark size={17} className="text-[#cf6e38]" />
-          <h2 className="text-[18px] font-bold">{pt("Vendor Payout Bank Details")}</h2>
+    <section className="overflow-hidden rounded-[20px] border border-[#e6dad0] bg-white shadow-[0_8px_22px_rgba(55,31,13,0.04)]">
+      <div className="flex flex-col gap-3 border-b border-[#efe6de] bg-[#fffaf6] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2.5 text-[#14100d]">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] border border-[#f2d6c4] bg-[#fff3eb] text-[#cf6e38]">
+            <Landmark size={16} />
+          </span>
+          <h2 className="text-[17px] font-bold">{pt("Vendor Payout Bank Details")}</h2>
         </div>
-        <StatusPill
-          verified={payoutProfile.bankDetailsVerified}
-          verificationStatus={payoutProfile.verificationStatus}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusPill
+            verified={payoutProfile.bankDetailsVerified}
+            verificationStatus={payoutProfile.verificationStatus}
+          />
+          {!payoutProfile.bankDetailsVerified ? (
+            <button
+              className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#cf6e38] px-4 text-[12px] font-bold text-white shadow-[0_6px_14px_rgba(207,110,56,0.22)] transition hover:bg-[#b95d2b] disabled:cursor-not-allowed disabled:opacity-60"
+              disabled={isApproving || typeof onApprove !== "function"}
+              onClick={onApprove}
+              type="button"
+            >
+              <BadgeCheck size={14} />
+              {isApproving ? pt("Approving...") : pt("Approve vendor bank details")}
+            </button>
+          ) : null}
+        </div>
       </div>
 
-      <div className="space-y-4 px-5 py-5">
-        <div className="rounded-[20px] border border-[#f0ded2] bg-[linear-gradient(135deg,#fff8f2_0%,#fffdfa_100%)] px-4 py-4 shadow-[0_10px_22px_rgba(55,31,13,0.04)]">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#b07a5b]">{pt("Review before payout")}</p>
-              <p className="mt-2 text-[15px] font-semibold text-[#221914]">{pt("Use these saved bank details when you manually transfer the vendor payout.")}</p>
-            </div>
-            {payoutProfile.bankDetailsVerified ? (
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#cde8d4] bg-[#effaf2] px-3 py-2 text-[12px] font-semibold text-[#208348]">
-                <ShieldCheck size={14} />{pt("Bank details approved")}</div>
-            ) : (
-              <button
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-[12px] bg-[#cf6e38] px-4 text-[12px] font-bold text-white shadow-[0_10px_20px_rgba(207,110,56,0.2)] transition hover:bg-[#b95d2b] disabled:cursor-not-allowed disabled:opacity-60"
-                disabled={isApproving || typeof onApprove !== "function"}
-                onClick={onApprove}
-                type="button"
-              >
-                <BadgeCheck size={15} />
-                {isApproving ? pt("Approving...") : pt("Approve vendor bank details")}
-              </button>
-            )}
+      <div className="space-y-4 p-5">
+        <div className="grid divide-y divide-[#efe6de] overflow-hidden rounded-[16px] border border-[#efe6de] bg-[#faf7f4] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="px-4 py-3.5">
+            <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#3a3029]">{pt("Account Holder")}</p>
+            <p className="mt-1.5 break-words text-[15px] font-bold text-[#14100d]">
+              {payoutProfile.accountHolderName || pt("Not provided")}
+            </p>
+          </div>
+          <div className="px-4 py-3.5">
+            <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#3a3029]">{pt("Bank Name")}</p>
+            <p className="mt-1.5 break-words text-[15px] font-bold text-[#14100d]">
+              {payoutProfile.bankName || pt("Not provided")}
+            </p>
+          </div>
+          <div className="px-4 py-3.5">
+            <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#3a3029]">{pt("Account Number")}</p>
+            <p className="mt-1.5 break-words font-mono text-[14.5px] font-bold text-[#14100d]">
+              {payoutProfile.accountNumber || pt("Not provided")}
+            </p>
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <DetailCell label={pt("Account Holder")} value={payoutProfile.accountHolderName} />
-          <DetailCell label={pt("Bank Name")} value={payoutProfile.bankName} />
-          <DetailCell label={pt("Account Number")} value={payoutProfile.accountNumber} />
-        </div>
-
-        <div className="flex items-start gap-3 rounded-[18px] border border-[#e8ddd5] bg-[#fcfaf8] px-4 py-4 text-[13px] leading-6 text-[#665850]">
-          <Building2 size={16} className="mt-0.5 shrink-0 text-[#cf6e38]" />
-          <p>{pt("Review the account holder, bank name, and account number, then approve the vendor bank details. Payout release remains unavailable until this approval is completed.")}</p>
+        <div className="flex items-center justify-between gap-3 rounded-[14px] border border-[#f0e2d6] bg-[#fffaf6] px-4 py-3 text-[13px] leading-5 text-[#2f2722]">
+          <div className="flex items-start gap-2.5">
+            <Building2 size={16} className="mt-0.5 shrink-0 text-[#cf6e38]" />
+            <p>{pt("Use these saved bank details when you manually transfer the vendor payout.")}</p>
+          </div>
+          {payoutProfile.bankDetailsVerified ? (
+            <span className="hidden shrink-0 items-center gap-1.5 text-[12px] font-bold text-[#1c7a42] sm:inline-flex">
+              <ShieldCheck size={15} />
+              {pt("Bank details approved")}
+            </span>
+          ) : null}
         </div>
       </div>
     </section>

@@ -3,13 +3,26 @@ function hasValue(value) {
   return value != null && !["", "pending update", "not available", "not provided", "n/a", "not scheduled"].includes(String(value).trim().toLowerCase());
 }
 
-function InfoRow({ label, value }) {
+function ContractTile({ label, mono = false, value }) {
   usePayoutLanguage();
   if (!hasValue(value)) return null;
   return (
-    <div className="flex items-center justify-between gap-3">
-      <span className="text-[14px] text-[#5d524b]">{pt(label)}</span>
-      <span className="text-right text-[14px] font-semibold text-[#1d1612]">
+    <div className="rounded-[12px] border border-[#efe6de] bg-[#faf7f4] px-3.5 py-2.5">
+      <p className="text-[10.5px] font-bold uppercase tracking-[0.11em] text-[#3a3029]">{pt(label)}</p>
+      <p className={`mt-1 break-all text-[13.5px] font-semibold text-[#14100d] ${mono ? "font-mono text-[12.5px]" : ""}`}>
+        {value}
+      </p>
+    </div>
+  );
+}
+
+function InfoRow({ highlight = false, label, value }) {
+  usePayoutLanguage();
+  if (!hasValue(value)) return null;
+  return (
+    <div className={`flex items-center justify-between gap-4 px-3.5 py-2.5 ${highlight ? "rounded-[10px] bg-[#fff4ec]" : ""}`}>
+      <span className={`text-[13.5px] ${highlight ? "font-bold text-[#14100d]" : "font-medium text-[#3a3029]"}`}>{pt(label)}</span>
+      <span className={`text-right text-[14px] tabular-nums ${highlight ? "font-extrabold text-[#c45f2b]" : "font-semibold text-[#14100d]"}`}>
         {value}
       </span>
     </div>
@@ -66,65 +79,67 @@ function HistoryList({ items }) {
   usePayoutLanguage();
   if (!Array.isArray(items) || items.length === 0) {
     return (
-      <p className="text-[14px] text-[#786b63]">{pt("No history entries available.")}</p>
+      <p className="text-[14px] text-[#2f2722]">{pt("No history entries available.")}</p>
     );
   }
 
   return (
-    <div className="space-y-3">
+    <div className="relative space-y-4 pl-6">
+      <span className="pointer-events-none absolute bottom-3 left-[7px] top-3 w-[2px] rounded-full bg-[#f0dfd3]" />
       {items.map((item) => {
         const parsedHistoryNote = parsePaymentHistoryNote(item.note);
 
         return (
           <article
             key={item.id}
-            className="overflow-hidden rounded-[20px] border border-[#eee1d7] bg-[linear-gradient(180deg,#ffffff_0%,#fffaf6_100%)] shadow-[0_10px_24px_rgba(51,31,17,0.05)]"
+            className="relative rounded-[16px] border border-[#ebe0d6] bg-[#fffdfc] p-4 transition hover:border-[#e2cbb9]"
           >
-            <div className="flex flex-col gap-4 px-4 py-4 sm:px-5">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <span className="absolute -left-[23px] top-5 h-3.5 w-3.5 rounded-full border-[3px] border-[#cf6e38] bg-white shadow-[0_0_0_3px_#fff5ee]" />
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center rounded-full border border-[#f2d3c1] bg-[linear-gradient(135deg,#fff4ec_0%,#ffe9dc_100%)] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#bf6737]">
+                    <h4 className="text-[14px] font-bold text-[#14100d]">
                       {pt(formatHistoryAction(item.action))}
-                    </span>
+                    </h4>
                     {(item.fromStatus || item.toStatus) ? (
-                      <span className="inline-flex items-center rounded-full bg-[#f6f1ec] px-3 py-1 text-[11px] font-semibold text-[#74675f]">
+                      <span className="inline-flex items-center rounded-full border border-[#f0d5c3] bg-[#fff4ec] px-2.5 py-0.5 text-[11px] font-semibold text-[#b85a2a]">
                         {pt("{{from}} to {{to}}", { from: pt(item.fromStatus || "Unknown"), to: pt(item.toStatus || "Unknown") })}
                       </span>
                     ) : null}
                   </div>
-                  <p className="mt-3 text-[14px] font-semibold text-[#2a201a]">
+                  <p className="mt-1 text-[12.5px] font-medium text-[#3a3029]">
                     {formatHistoryActor(item)}
                   </p>
                 </div>
 
-                <div className="rounded-full bg-[#fbf5ef] px-3 py-1.5 text-[11px] font-semibold text-[#8f8177]">
+                <span className="inline-flex shrink-0 items-center self-start rounded-full border border-[#ede2d8] bg-[#faf6f2] px-3 py-1 text-[12px] font-semibold text-[#1f1916]">
                   {payoutDate(item.createdAt || item.createdAtLabel)}
-                </div>
+                </span>
               </div>
 
               {item.note ? (
-                <div className="rounded-[16px] border border-[#f1e4da] bg-white/85 px-4 py-3">
+                <div className="rounded-[12px] border border-[#efe5dc] bg-[#faf7f4] px-3.5 py-3">
                   {parsedHistoryNote.summary ? (
-                    <p className="text-[13px] font-medium leading-6 text-[#4d433d]">
+                    <p className="text-[13px] font-medium leading-6 text-[#1f1916]">
                       {parsedHistoryNote.summary}
                     </p>
                   ) : null}
 
                   {(parsedHistoryNote.reference || parsedHistoryNote.note) ? (
-                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
                       {parsedHistoryNote.reference ? (
-                        <div className="rounded-[14px] border border-[#efe3d8] bg-[#fff9f4] px-3 py-2.5">
-                          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#a78772]">{pt("Transfer Reference")}</p>
-                          <p className="mt-1 break-words text-[13px] font-semibold text-[#201815]">
+                        <div className="rounded-[10px] border border-[#ebe0d6] bg-white px-3 py-2.5">
+                          <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#2f2722]">{pt("Transfer Reference")}</p>
+                          <p className="mt-1 break-words text-[13px] font-semibold text-[#14100d]">
                             {parsedHistoryNote.reference}
                           </p>
                         </div>
                       ) : null}
                       {parsedHistoryNote.note ? (
-                        <div className="rounded-[14px] border border-[#efe3d8] bg-[#fff9f4] px-3 py-2.5">
-                          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#a78772]">{pt("Verification Note")}</p>
-                          <p className="mt-1 break-words text-[13px] font-semibold leading-6 text-[#201815]">
+                        <div className="rounded-[10px] border border-[#ebe0d6] bg-white px-3 py-2.5">
+                          <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#2f2722]">{pt("Verification Note")}</p>
+                          <p className="mt-1 break-words text-[13px] font-semibold leading-6 text-[#14100d]">
                             {parsedHistoryNote.note}
                           </p>
                         </div>
@@ -144,9 +159,11 @@ function HistoryList({ items }) {
 function Section({ children, title }) {
   usePayoutLanguage();
   return (
-    <section className="rounded-[18px] border border-[#ddd4cd] bg-white p-5 shadow-[0_12px_30px_rgba(55,31,13,0.05)]">
-      <h3 className="text-[17px] font-bold text-[#221914]">{pt(title)}</h3>
-      <div className="mt-4">{children}</div>
+    <section className="overflow-hidden rounded-[20px] border border-[#e3d8ce] bg-white shadow-[0_10px_28px_rgba(55,31,13,0.05)]">
+      <div className="border-b border-[#efe6de] bg-[#fffaf6] px-5 py-4">
+        <h3 className="text-[17px] font-bold text-[#14100d]">{pt(title)}</h3>
+      </div>
+      <div className="p-5">{children}</div>
     </section>
   );
 }
@@ -199,19 +216,19 @@ export default function PaymentFinanceContractCard({ payout }) {
     <div className="space-y-4">
       {invoice ? (
         <Section title={pt("Invoice Contract Details")}>
-          <div className="space-y-3">
-            <InfoRow label={pt("Customer Payment Status")} value={pt(invoice.paymentStatus)} />
-            <InfoRow label={pt("Payment Method")} value={pt(invoice.paymentMethod)} />
-            {invoice.provider ? <InfoRow label={pt("Payment provider")} value={invoice.provider} /> : null}
-            {invoice.dinteroTransactionId ? <InfoRow label={pt("Dintero transaction ID")} value={invoice.dinteroTransactionId} /> : null}
-            {invoice.dinteroSessionId ? <InfoRow label={pt("Dintero session ID")} value={invoice.dinteroSessionId} /> : null}
-            {invoice.dinteroPaymentProduct ? <InfoRow label={pt("Payment product")} value={invoice.dinteroPaymentProduct} /> : null}
-            <InfoRow label={pt("Reference")} value={invoice.paymentReference} />
-            <InfoRow label={pt("Issued At")} value={payoutDate(invoice.issuedAtLabel)} />
-            <InfoRow label={pt("Due Date")} value={payoutDate(invoice.dueDateLabel)} />
-            <InfoRow label={pt("Paid At")} value={payoutDate(invoice.paidAtLabel)} />
-            <InfoRow label={pt("Verified At")} value={payoutDate(invoice.verifiedAtLabel)} />
-            <InfoRow label={pt("Rejected At")} value={payoutDate(invoice.rejectedAtLabel)} />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <ContractTile label={pt("Customer Payment Status")} value={pt(invoice.paymentStatus)} />
+            <ContractTile label={pt("Payment Method")} value={pt(invoice.paymentMethod)} />
+            {invoice.provider ? <ContractTile label={pt("Payment provider")} value={invoice.provider} /> : null}
+            {invoice.dinteroPaymentProduct ? <ContractTile label={pt("Payment product")} value={invoice.dinteroPaymentProduct} /> : null}
+            {invoice.dinteroTransactionId ? <ContractTile label={pt("Dintero transaction ID")} mono value={invoice.dinteroTransactionId} /> : null}
+            {invoice.dinteroSessionId ? <ContractTile label={pt("Dintero session ID")} mono value={invoice.dinteroSessionId} /> : null}
+            <ContractTile label={pt("Reference")} value={invoice.paymentReference} />
+            <ContractTile label={pt("Issued At")} value={payoutDate(invoice.issuedAtLabel)} />
+            <ContractTile label={pt("Due Date")} value={payoutDate(invoice.dueDateLabel)} />
+            <ContractTile label={pt("Paid At")} value={payoutDate(invoice.paidAtLabel)} />
+            <ContractTile label={pt("Verified At")} value={payoutDate(invoice.verifiedAtLabel)} />
+            <ContractTile label={pt("Rejected At")} value={payoutDate(invoice.rejectedAtLabel)} />
           </div>
 
           {invoice.paymentReport && [invoice.paymentReport.paymentDate, invoice.paymentReport.reportedAtLabel, invoice.paymentReport.transferReference, invoice.paymentReport.receiptUrl].some(hasValue) ? (
@@ -254,29 +271,35 @@ export default function PaymentFinanceContractCard({ payout }) {
       {settlement ? (
         <Section title={pt("Settlement & Commission")}>
           <div className="grid gap-5 lg:grid-cols-2">
-            <div className="space-y-3">
-              <InfoRow label={pt("Settlement Number")} value={settlement.settlementNumber} />
-              <InfoRow label={pt("Settlement Status")} value={pt(settlement.statusLabel)} />
-              <InfoRow label={pt("Gross Order Amount")} value={settlement.grossOrderAmount} />
-              <InfoRow label={pt("Tax Amount")} value={settlement.taxAmount} />
-              <InfoRow label={pt("Delivery Fee")} value={settlement.deliveryFee} />
-              <InfoRow label={pt("Service Fee")} value={settlement.serviceFee} />
-              <InfoRow label={pt("Vendor Payable")} value={settlement.vendorPayable} />
-              <InfoRow label={pt("Funded At")} value={payoutDate(settlement.fundedAtLabel)} />
-              <InfoRow label={pt("Ready For Payout")} value={payoutDate(settlement.readyForPayoutAtLabel)} />
-              <InfoRow label={pt("Settled At")} value={payoutDate(settlement.settledAtLabel)} />
+            <div className="rounded-[16px] border border-[#efe6de] bg-[#fcfaf8] p-3">
+              <p className="px-3.5 pb-2 pt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#c45f2b]">{pt("Settlement")}</p>
+              <div className="divide-y divide-[#f1e8e0]">
+                <InfoRow label={pt("Settlement Number")} value={settlement.settlementNumber} />
+                <InfoRow label={pt("Settlement Status")} value={pt(settlement.statusLabel)} />
+                <InfoRow label={pt("Gross Order Amount")} value={settlement.grossOrderAmount} />
+                <InfoRow label={pt("Tax Amount")} value={settlement.taxAmount} />
+                <InfoRow label={pt("Delivery Fee")} value={settlement.deliveryFee} />
+                <InfoRow label={pt("Service Fee")} value={settlement.serviceFee} />
+                <InfoRow highlight label={pt("Vendor Payable")} value={settlement.vendorPayable} />
+                <InfoRow label={pt("Funded At")} value={payoutDate(settlement.fundedAtLabel)} />
+                <InfoRow label={pt("Ready For Payout")} value={payoutDate(settlement.readyForPayoutAtLabel)} />
+                <InfoRow label={pt("Settled At")} value={payoutDate(settlement.settledAtLabel)} />
+              </div>
             </div>
 
-            <div className="space-y-3">
-              <InfoRow label={pt("Commission Status")} value={pt(commission?.status || "Not available")} />
-              <InfoRow label={pt("Commission Model")} value={pt(commission?.model || "Not available")} />
-              <InfoRow label={pt("Commission Rate")} value={commission?.ratePercentLabel || "Not available"} />
-              <InfoRow label={pt("Gross Commission")} value={commission?.grossCommission || "Not available"} />
-              <InfoRow label={pt("Total Commission")} value={commission?.totalCommission || "Not available"} />
-              <InfoRow label={pt("Fixed Fee")} value={commission?.fixedFee || "Not available"} />
-              <InfoRow label={pt("VAT on Commission")} value={commission?.vatOnCommission || "Not available"} />
-              <InfoRow label={pt("Locked At")} value={commission?.lockedAtLabel || "Not available"} />
-              <InfoRow label={pt("Adjusted At")} value={commission?.adjustedAtLabel || "Not available"} />
+            <div className="rounded-[16px] border border-[#efe6de] bg-[#fcfaf8] p-3">
+              <p className="px-3.5 pb-2 pt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#c45f2b]">{pt("Commission")}</p>
+              <div className="divide-y divide-[#f1e8e0]">
+                <InfoRow label={pt("Commission Status")} value={pt(commission?.status || "Not available")} />
+                <InfoRow label={pt("Commission Model")} value={pt(commission?.model || "Not available")} />
+                <InfoRow label={pt("Commission Rate")} value={commission?.ratePercentLabel || "Not available"} />
+                <InfoRow label={pt("Gross Commission")} value={commission?.grossCommission || "Not available"} />
+                <InfoRow highlight label={pt("Total Commission")} value={commission?.totalCommission || "Not available"} />
+                <InfoRow label={pt("Fixed Fee")} value={commission?.fixedFee || "Not available"} />
+                <InfoRow label={pt("VAT on Commission")} value={commission?.vatOnCommission || "Not available"} />
+                <InfoRow label={pt("Locked At")} value={commission?.lockedAtLabel || "Not available"} />
+                <InfoRow label={pt("Adjusted At")} value={commission?.adjustedAtLabel || "Not available"} />
+              </div>
             </div>
           </div>
 

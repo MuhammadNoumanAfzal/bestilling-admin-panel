@@ -24,6 +24,7 @@ import {
 const LIST = `query AdminCommissionChangeCampaigns { adminCommissionChangeCampaigns { id oldRate newRate effectiveDate label reason status appliedAt pendingCount acceptedCount rejectedCount autoAcceptedCount exemptCount notices { id vendorId vendorName status respondedAt respondedById respondedByName respondedByEmail responseIp responseUserAgent accountClosesOn specialPeriodEndsAt } } }`;
 const SCHEDULE = `mutation ScheduleGlobalCommissionChange($input: ScheduleGlobalCommissionChangeInput!) { scheduleGlobalCommissionChange(input: $input) { success message errors { field code message } campaign { id oldRate newRate effectiveDate status pendingCount acceptedCount rejectedCount autoAcceptedCount exemptCount } } }`;
 const CANCEL = `mutation CancelGlobalCommissionChange($campaignId: ID!) { cancelGlobalCommissionChange(campaignId: $campaignId) { success message campaign { id status } } }`;
+const DELETE = `mutation DeleteGlobalCommissionChange($campaignId: ID!) { deleteGlobalCommissionChange(campaignId: $campaignId) { success message deletedCampaignId errors { field code message } } }`;
 
 const PAGE_SIZE = 10;
 
@@ -78,7 +79,7 @@ function osloDatePlus(days) {
   return date.toISOString().slice(0, 10);
 }
 
-function CampaignCard({ item, text, busy, onCancel }) {
+function CampaignCard({ item, text, busy, onCancel, onDelete }) {
   const [expanded, setExpanded] = useState(false);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
@@ -180,6 +181,17 @@ function CampaignCard({ item, text, busy, onCancel }) {
           >
             <Trash2 size={13} />
             <span>{text("Cancel scheduled change", "Avbryt planlagt endring")}</span>
+          </button>
+        )}
+        {(item.status === "CANCELLED" || item.status === "CANCELED") && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => onDelete(item)}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] border border-[#f0c9c4] bg-white px-3 py-1.5 text-[12px] font-bold text-[#bf4335] transition hover:border-[#bf4335] hover:bg-[#fff5f3] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Trash2 size={13} />
+            <span>{text("Delete", "Slett")}</span>
           </button>
         )}
       </div>
@@ -347,7 +359,6 @@ function CampaignCard({ item, text, busy, onCancel }) {
                           <th className="px-3.5 py-2.5">
                             {text("Responded at", "Svart tidspunkt")}
                           </th>
-                          <th className="px-3.5 py-2.5">IP</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#f2e8e0]">
@@ -422,13 +433,6 @@ function CampaignCard({ item, text, busy, onCancel }) {
                                   </span>
                                 ) : (
                                   <span className="text-[#a89d93]">—</span>
-                                )}
-                              </td>
-                              <td className="px-3.5 py-2.5 font-mono text-[11px] text-[#6f645d]">
-                                {notice.responseIp || (
-                                  <span className="font-sans text-[#a89d93]">
-                                    —
-                                  </span>
                                 )}
                               </td>
                             </tr>
@@ -754,6 +758,72 @@ export default function CommissionCampaigns({ currentRate, onApplied }) {
     }
   }
 
+  async function handleDeleteCampaign(item) {
+    if (pending.current) return;
+    const confirmation = await Swal.fire({
+      icon: "warning",
+      title: text("Delete cancelled change?", "Slett kansellert endring?"),
+      text: text(
+        "Delete this cancelled commission change from the list?",
+        "Vil du slette denne kansellerte provisjonsendringen fra listen?"
+      ),
+      showCancelButton: true,
+      confirmButtonText: text("Yes, delete", "Ja, slett"),
+      cancelButtonText: text("Cancel", "Avbryt"),
+      confirmButtonColor: "#bf4335",
+      cancelButtonColor: "#8c7f75",
+    });
+
+    if (!confirmation.isConfirmed) return;
+
+    pending.current = true;
+    setBusy(true);
+    try {
+      const data = await executeProtectedGraphqlRequest(DELETE, {
+        campaignId: item.id,
+      });
+      const result = data?.deleteGlobalCommissionChange;
+      if (!result?.success) {
+        const errMsg =
+          result?.errors
+            ?.map((e) => e.message)
+            .filter(Boolean)
+            .join(" ") ||
+          result?.message ||
+          text("Unable to delete change.", "Kunne ikke slette endringen.");
+        throw new Error(errMsg);
+      }
+      setCampaigns((prev) => prev.filter((c) => c.id !== item.id));
+      await load();
+      void Swal.fire({
+        toast: true,
+        position: "top-end",
+        icon: "success",
+        title: text("Commission change deleted", "Provisjonsendring slettet"),
+        text:
+          result.message ||
+          text(
+            "The cancelled change was permanently removed.",
+            "Den kansellerte endringen er permanent slettet."
+          ),
+        showConfirmButton: false,
+        showCloseButton: true,
+        timer: 4000,
+        timerProgressBar: true,
+      });
+    } catch (err) {
+      void Swal.fire({
+        icon: "error",
+        title: text("Could not delete change", "Kunne ikke slette endring"),
+        text: err.message,
+        confirmButtonColor: "#cf6e38",
+      });
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
+  }
+
   const inputClass =
     "mt-1.5 block w-full rounded-[11px] border border-[#dfd4ca] bg-white px-3.5 py-2.5 text-[13px] text-[#1f1711] outline-none transition placeholder:text-[#a89d93] focus:border-[#cf6e38] focus:ring-3 focus:ring-[#cf6e38]/15";
 
@@ -912,6 +982,7 @@ export default function CommissionCampaigns({ currentRate, onApplied }) {
                   text={text}
                   busy={busy}
                   onCancel={handleCancelCampaign}
+                  onDelete={handleDeleteCampaign}
                 />
               ))}
             </div>

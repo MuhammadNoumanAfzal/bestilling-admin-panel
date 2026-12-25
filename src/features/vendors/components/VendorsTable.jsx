@@ -223,7 +223,7 @@ export default function VendorsTable({
                     </td>
                     <td className="px-2 py-4 align-middle">
                       <button
-                        className={`inline-flex min-w-[100px] justify-center rounded-full px-2.5 py-1 text-[11px] font-bold leading-none ${
+                        className={`inline-flex min-w-[100px] cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-bold leading-none ${
                           statusClasses[row.status] || "bg-[#fcfbfa] text-[#6f655e]"
                         }`}
                         onClick={() => navigate(getVendorNavigationPath(row))}
@@ -234,10 +234,10 @@ export default function VendorsTable({
                     </td>
                     <td className="relative px-2 py-4 text-center align-middle">
                       <div className="vendor-row-actions">
-                        {(row.profileChangeRequests || []).map(request => <button key={request.id} type="button" onClick={() => onReviewProfileChange?.(request)} className="rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-xs font-semibold text-[#b6532b]">{vt("Review changes")}{row.profileChangeRequests.length > 1 ? ` (${request.id})` : ""}</button>)}
+                        {(row.profileChangeRequests || []).map(request => <button key={request.id} type="button" onClick={() => onReviewProfileChange?.(request)} className="inline-flex h-8 cursor-pointer items-center justify-center whitespace-nowrap rounded-[8px] border border-orange-200 bg-orange-50 px-2.5 text-[12px] font-semibold text-[#b6532b] transition hover:border-[#dc7743] hover:bg-[#ffeadf]">{vt("Review changes")}{row.profileChangeRequests.length > 1 ? ` (${request.id})` : ""}</button>)}
                         <button
                           aria-label={vt(getReviewActionLabel(row))}
-                          className={`inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] border px-2.5 text-[12px] font-semibold transition ${
+                          className={`inline-flex h-8 min-w-[84px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] border px-2.5 text-[12px] font-semibold transition ${
                             needsReview
                               ? "border-[#f0c9b2] bg-[#fff5ef] text-[#b65428] hover:border-[#dc7743] hover:bg-[#ffeadf]"
                               : "border-[#e4d5cb] bg-white text-[#6f5145] hover:border-[#d96834] hover:bg-[#fff8f4] hover:text-[#c75f2e]"
@@ -267,7 +267,9 @@ export default function VendorsTable({
                           >
                             <MoreVertical size={14} />
                           </button>
-                        ) : null}
+                        ) : (
+                          <span aria-hidden="true" className="inline-block h-7 w-7 shrink-0" />
+                        )}
                       </div>
 
                       {isMenuOpen && (

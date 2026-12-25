@@ -151,7 +151,7 @@ function normalizePaymentStatus(status) {
   switch (normalized) {
     case "AUTHORIZED":
     case "RESERVED":
-      return "Reserved";
+      return "Payment reserved";
     case "PAID":
     case "PAYOUT_PAID":
     case "SETTLED":
@@ -162,7 +162,7 @@ function normalizePaymentStatus(status) {
     case "PAYOUT_RELEASED":
       return "Released";
     case "PAYMENT_REPORTED":
-      return "Reported";
+      return "Payment reported";
     case "PAYOUT_PENDING":
       return "Pending";
     case "PAYOUT_FAILED":
@@ -183,9 +183,9 @@ function normalizeInvoiceContractStatus(status) {
   switch (normalized) {
     case "AUTHORIZED":
     case "RESERVED":
-      return "Reserved";
+      return "Payment reserved";
     case "PAYMENT_REPORTED":
-      return "Reported";
+      return "Payment reported";
     case "PAID":
       return "Paid";
     case "OVERDUE":

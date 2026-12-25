@@ -181,10 +181,22 @@ function normalizePaymentStatus(value) {
   const normalized = `${value ?? ""}`.trim().toUpperCase();
 
   switch (normalized) {
+    case "AUTHORIZED":
+    case "RESERVED":
+      return "Payment reserved";
     case "PAID":
       return "Paid";
     case "PAYMENT_REPORTED":
-      return "Reported";
+      return "Payment reported";
+    case "OVERDUE":
+      return "Overdue";
+    case "REJECTED":
+      return "Rejected";
+    case "CANCELLED":
+    case "CANCELED":
+      return "Cancelled";
+    case "REFUNDED":
+      return "Refunded";
     case "FAILED":
       return "Failed";
     case "REFUNDED":

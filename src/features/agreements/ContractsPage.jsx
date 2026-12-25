@@ -81,7 +81,7 @@ export default function ContractsPage() {
       });
       const message = `${ag("Reminders queued")}: ${result.queuedCount}. ${ag("Skipped")}: ${result.skippedCount}.`;
       setNotice(message);
-      void Swal.fire({ toast: true, position: "top-end", icon: "success", title: message, showConfirmButton: false, timer: 5000 });
+      void Swal.fire({ toast: true, position: "top-end", icon: result.queuedCount > 0 ? "success" : "info", title: message, showConfirmButton: false, timer: 5000 });
       reminderAttempt.current = null;
       setConfirmReminders(false);
       setSelectedAgreementIds([]);
@@ -97,25 +97,29 @@ export default function ContractsPage() {
   const statItems = [
     {
       key: "pendingSignature",
+      statusValue: "PENDING_SIGNATURE",
       label: ag("Pending signature"),
       icon: Clock,
       subtext: "Awaiting vendor sign",
     },
     {
       key: "pendingApproval",
-      label: ag("Waiting for approval"),
+      statusValue: "PENDING_APPROVAL",
+      label: ag("Ready for review"),
       icon: FileCheck2,
       subtext: "Ready for review",
     },
     {
       key: "active",
-      label: ag("Active"),
+      statusValue: "ACTIVE",
+      label: ag("Fully approved"),
       icon: CheckCircle2,
       subtext: "Fully approved",
     },
     {
       key: "rejected",
-      label: ag("Rejected"),
+      statusValue: "REJECTED",
+      label: ag("Needs re-signing"),
       icon: XCircle,
       subtext: "Needs re-signing",
     },
@@ -162,19 +166,22 @@ export default function ContractsPage() {
 
           {/* 4 Compact Orange Shade Stat Cards according to theme */}
           <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-            {statItems.map(({ key, label, icon: StatIcon, subtext }) => {
+            {statItems.map(({ key, statusValue, label, icon: StatIcon, subtext }) => {
               const count = loading || !data ? "--" : data.counts?.[key] ?? 0;
               return (
-                <div
+                <button
                   key={key}
-                  className="group flex flex-col justify-between gap-3 rounded-[16px] border border-[#eddcd0] bg-gradient-to-b from-[#fffaf6] to-white p-4 shadow-[0_4px_14px_rgba(55,31,13,0.04)] transition hover:-translate-y-0.5 hover:border-[#cf6e38]/60 hover:shadow-[0_10px_22px_rgba(55,31,13,0.08)]"
+                  type="button"
+                  aria-pressed={status === statusValue}
+                  onClick={() => { setStatus(status === statusValue ? "" : statusValue); setPage(1); }}
+                  className="group text-left flex flex-col justify-between gap-3 rounded-[16px] border border-[#eddcd0] bg-gradient-to-b from-[#fffaf6] to-white p-4 shadow-[0_4px_14px_rgba(55,31,13,0.04)] transition hover:-translate-y-0.5 hover:border-[#cf6e38]/60 hover:shadow-[0_10px_22px_rgba(55,31,13,0.08)]"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#fff0e7] text-[#cf6e38] border border-[#efc5b1] shadow-xs">
                       <StatIcon size={18} strokeWidth={2.3} />
                     </div>
                     <span className="text-[11px] font-bold text-[#a76642]">
-                      {subtext}
+                      {ag(subtext)}
                     </span>
                   </div>
 
@@ -184,7 +191,7 @@ export default function ContractsPage() {
                       {count}
                     </p>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
@@ -223,7 +230,7 @@ export default function ContractsPage() {
                 <option value="">{ag("All statuses")}</option>
                 {Object.entries(statuses).map(([value, label]) => (
                   <option key={value} value={value}>
-                    {label}
+                    {ag(label)}
                   </option>
                 ))}
               </select>

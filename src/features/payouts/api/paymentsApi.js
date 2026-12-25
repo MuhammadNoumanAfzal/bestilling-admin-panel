@@ -214,6 +214,8 @@ function normalizeSettlementStatus(status) {
     case "DISPUTED":
       return "Failed";
     case "REFUNDED":
+    case "CANCELLED":
+    case "CANCELED":
       return "Canceled";
     default:
       return "Pending";
@@ -243,10 +245,16 @@ function parseMoneyAmount(value) {
   return value == null || value === "" ? Number.NaN : parseMoney(value);
 }
 
-function resolvePreferredMoneyLabel(primaryValue, fallbackValue, defaultValue = "0,-") {
+function resolvePreferredMoneyLabel(primaryValue, fallbackValue, defaultValue = "0,-", preserveZero = false) {
   const primaryAmount = parseMoneyAmount(primaryValue);
   const fallbackAmount = parseMoneyAmount(fallbackValue);
 
+  if (preserveZero && Number.isFinite(primaryAmount) && primaryAmount === 0) {
+    return formatMoneyLabel(primaryValue, defaultValue);
+  }
+  if (preserveZero && Number.isFinite(fallbackAmount) && fallbackAmount === 0) {
+    return formatMoneyLabel(fallbackValue, defaultValue);
+  }
   if (Number.isFinite(fallbackAmount) && fallbackAmount > 0 && (!Number.isFinite(primaryAmount) || primaryAmount <= 0)) {
     return formatMoneyLabel(fallbackValue, defaultValue);
   }
@@ -278,11 +286,20 @@ function resolveVendorReceivesLabel({
   fallbackVendorPayable,
   orderAmount,
   commissionAmount,
+  cancelled = false,
 }) {
   const vendorAmount = parseMoneyAmount(primaryVendorAmount);
   const fallbackVendorAmount = parseMoneyAmount(fallbackVendorPayable);
   const grossAmount = parseMoneyAmount(orderAmount);
   const commission = parseMoneyAmount(commissionAmount);
+
+  // A zero settlement is an authoritative amount, including on cancelled orders.
+  if (cancelled && Number.isFinite(fallbackVendorAmount) && fallbackVendorAmount === 0) {
+    return formatMoneyLabel(fallbackVendorPayable, "0,-");
+  }
+  if (cancelled && Number.isFinite(vendorAmount) && vendorAmount === 0) {
+    return formatMoneyLabel(primaryVendorAmount, "0,-");
+  }
 
   if (Number.isFinite(fallbackVendorAmount) && fallbackVendorAmount > 0) {
     return typeof fallbackVendorPayable === "string"
@@ -613,7 +630,7 @@ function normalizeContractInvoice(contract) {
       taxAmount: formatMoneyLabel(contract.taxAmount),
       deliveryFee: formatMoneyLabel(contract.deliveryFee),
       serviceFee: formatMoneyLabel(contract.serviceFee),
-      vendorPayable: formatMoneyLabel(contract.vendorPayable || contract.netAmount),
+      vendorPayable: formatMoneyLabel(contract.vendorPayable ?? contract.netAmount),
       fundedAtLabel: formatDateTimeLabel(contract.fundedAt),
       readyForPayoutAtLabel: formatDateTimeLabel(contract.readyForPayoutAt),
       settledAtLabel: formatDateTimeLabel(contract.settledAt),
@@ -708,6 +725,8 @@ function normalizePaymentRow(item, contractInvoice = null) {
       resolvePreferredMoneyLabel(
         item?.platformCommission,
         contractInvoice?.settlement?.commission?.totalCommission,
+        "0,-",
+        isCancelledOrder(item?.order),
       ) || "0,-",
     vendorAmount:
       resolveVendorReceivesLabel({
@@ -715,6 +734,7 @@ function normalizePaymentRow(item, contractInvoice = null) {
         fallbackVendorPayable: contractInvoice?.settlement?.vendorPayable,
         orderAmount: orderAmountSource,
         commissionAmount: commissionSource,
+        cancelled: isCancelledOrder(item?.order),
       }) || "0,-",
     customerPaymentStatus: resolveCustomerPaymentStatusForOrder(
       contractInvoice?.paymentStatus || deriveCustomerPaymentStatus(item),
@@ -797,6 +817,8 @@ function normalizePaymentDetail(payment, contractInvoice = null) {
       platformCommission: resolvePreferredMoneyLabel(
         rawPayment.financials?.platformCommission,
         contractInvoice?.settlement?.commission?.totalCommission,
+        "0,-",
+        isCancelledOrder(rawPayment.order),
       ) || "0,-",
       vendorAmount:
         resolveVendorReceivesLabel({
@@ -808,6 +830,7 @@ function normalizePaymentDetail(payment, contractInvoice = null) {
           commissionAmount:
             rawPayment.financials?.platformCommission ||
             contractInvoice?.settlement?.commission?.totalCommission,
+          cancelled: isCancelledOrder(rawPayment.order),
         }) || "0,-",
       refundAmount: formatMoney(rawPayment.financials?.refundAmount),
       taxAmount:

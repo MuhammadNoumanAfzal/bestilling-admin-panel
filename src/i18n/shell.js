@@ -1,4 +1,5 @@
 export default {
+  "Contracts": "Avtaler",
   "Commission Settings": "Provisjonsinnstillinger",
   "Payouts": "Utbetalinger",
   "Payment Details": "Betalingsdetaljer",

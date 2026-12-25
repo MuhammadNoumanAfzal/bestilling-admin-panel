@@ -256,7 +256,7 @@ export default function PaymentFinanceContractCard({ payout }) {
           <div className="grid gap-5 lg:grid-cols-2">
             <div className="space-y-3">
               <InfoRow label={pt("Settlement Number")} value={settlement.settlementNumber} />
-              <InfoRow label={pt("Settlement Status")} value={pt(settlement.status)} />
+              <InfoRow label={pt("Settlement Status")} value={pt(settlement.statusLabel)} />
               <InfoRow label={pt("Gross Order Amount")} value={settlement.grossOrderAmount} />
               <InfoRow label={pt("Tax Amount")} value={settlement.taxAmount} />
               <InfoRow label={pt("Delivery Fee")} value={settlement.deliveryFee} />

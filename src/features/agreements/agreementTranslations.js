@@ -1,6 +1,10 @@
 import i18n from "../../i18n/index.js";
 import { useTranslation } from "react-i18next";
 const nb = {
+  "Awaiting vendor sign": "Venter p? leverand?rens signatur",
+  "Ready for review": "Klar til gjennomgang",
+  "Fully approved": "Godkjent",
+  "Needs re-signing": "Trenger ny signering",
  "Agreement rejected": "Avtalen er avvist",
  "New signing attempt issued": "Nytt signeringsfors\u00f8k opprettet",
  "Approving...": "Godkjenner...",

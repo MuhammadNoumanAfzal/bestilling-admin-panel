@@ -1,4 +1,5 @@
 export default {
+  "Guest": "Gjest",
   "Total Tickets": "Totalt antall saker",
   "Open Tickets": "Åpne saker",
   "In Progress": "Under behandling",

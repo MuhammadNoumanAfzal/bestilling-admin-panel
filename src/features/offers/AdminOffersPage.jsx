@@ -100,15 +100,15 @@ export default function AdminOffersPage() {
     setLoading(true);
     setError("");
     try {
-      const res = await executeProtectedGraphqlRequest({
-        query: ADMIN_OFFER_REQUESTS_QUERY,
-        variables: {
+      const res = await executeProtectedGraphqlRequest(
+        ADMIN_OFFER_REQUESTS_QUERY,
+        {
           status: nextStatus === "ALL" ? null : nextStatus,
           search: nextSearch.trim() || null,
           page: nextPage,
           pageSize: 20,
         },
-      });
+      );
       setData(res?.adminOfferRequests || { totalCount: 0, pageCount: 1, items: [] });
     } catch (err) {
       setError(err?.message || "Could not load offer requests.");
@@ -125,10 +125,10 @@ export default function AdminOffersPage() {
   async function openDetail(id) {
     setDetailLoading(true);
     try {
-      const res = await executeProtectedGraphqlRequest({
-        query: ADMIN_OFFER_REQUEST_DETAIL_QUERY,
-        variables: { id },
-      });
+      const res = await executeProtectedGraphqlRequest(
+        ADMIN_OFFER_REQUEST_DETAIL_QUERY,
+        { id },
+      );
       setSelected(res?.adminOfferRequest || null);
     } catch {
       setSelected(null);

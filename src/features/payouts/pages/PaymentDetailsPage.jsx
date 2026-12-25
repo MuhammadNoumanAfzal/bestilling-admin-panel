@@ -545,14 +545,14 @@ export default function PaymentDetailsPage() {
         </div>
       ) : null}
 
-      <section className="relative overflow-hidden rounded-[30px] border border-[#e6d7cb] bg-[linear-gradient(135deg,#fffdfb_0%,#fff6ef_52%,#fff1e5_100%)] px-5 py-5 shadow-[0_20px_44px_rgba(51,30,17,0.08)] sm:px-6 sm:py-6">
-        <div className="absolute -right-10 top-0 h-32 w-32 rounded-full bg-[#ffd8c2]/60 blur-3xl" aria-hidden="true" />
-        <div className="absolute bottom-0 left-0 h-28 w-28 rounded-full bg-[#fff0d4]/60 blur-3xl" aria-hidden="true" />
+      <section className="relative overflow-hidden rounded-[22px] border border-[#e6d7cb] bg-gradient-to-br from-white via-[#fffdfa] to-[#fff5ed] shadow-[0_12px_32px_rgba(51,30,17,0.06)]">
+        <div className="h-1 w-full bg-gradient-to-r from-[#cf6e38] via-[#df763c] to-[#f4ad7c]" />
 
-        <div className="relative flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
-          <div className="min-w-0">
+        <div className="space-y-5 p-5 sm:p-6">
+          {/* Top Action Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <button
-              className="inline-flex items-center gap-2 rounded-full border border-[#edd8ca] bg-white/85 px-4 py-2 text-[13px] font-semibold text-[#c86332] shadow-[0_8px_20px_rgba(51,30,17,0.05)] transition hover:-translate-y-[1px] hover:border-[#d7b39c] hover:text-[#b9582a]"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#edd8ca] bg-white px-4 py-2 text-[13px] font-bold text-[#cf6e38] shadow-xs transition hover:border-[#cf6e38] hover:bg-[#fff9f5]"
               onClick={() => window.history.back()}
               type="button"
             >
@@ -560,42 +560,76 @@ export default function PaymentDetailsPage() {
               <span>{pt("Back to payouts")}</span>
             </button>
 
-            <div className="mt-4">
-              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#b07a5b]">{pt("Payment Operations")}</p>
-              <h1 className="mt-2 text-[32px] font-bold tracking-[-0.05em] text-[#191310] sm:text-[40px]">
-                {paymentDetail.invoiceNumber}
-              </h1>
-              <p className="mt-3 max-w-3xl text-[15px] leading-7 text-[#665a53]">{pt("Review customer payment proof, vendor payout readiness, settlement details, and finance activity from one place.")}</p>
-            </div>
-
-            <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <HeaderBadge label={pt("Customer")} value={paymentDetail.customer.fullName} />
-              <HeaderBadge label={pt("Vendor")} value={paymentDetail.vendor.name} />
-              <HeaderBadge label={pt("Order Status")} value={pt(paymentDetail.order.status)} />
-              <HeaderBadge label={pt("Last Updated")} value={payoutDate(paymentDetail.updatedAtLabel)} />
+            <div className="flex flex-wrap items-center gap-2.5">
+              {paymentDetail.order?.id ? (
+                <button
+                  className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-[11px] border border-[#e2cbbb] bg-white px-4 text-[13px] font-bold text-[#1f1711] shadow-xs transition hover:border-[#cf6e38] hover:bg-[#fff9f5] hover:text-[#cf6e38]"
+                  onClick={() => navigate(`/orders/${encodeURIComponent(paymentDetail.order.id)}`)}
+                  type="button"
+                >
+                  <span>{pt("View Order")}</span>
+                  <ArrowUpRight size={15} className="text-[#cf6e38]" />
+                </button>
+              ) : null}
+              <button
+                className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-[11px] bg-gradient-to-r from-[#cf6e38] to-[#df7338] px-4 text-[13px] font-bold text-white shadow-[0_6px_16px_rgba(207,110,56,0.24)] transition hover:from-[#bc5d2a] hover:to-[#c96028] disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={isRefreshing}
+                onClick={handleRefreshDetails}
+                type="button"
+              >
+                <RefreshCw size={14} className={isRefreshing ? "animate-spin" : ""} />
+                <span>{isRefreshing ? pt("Refreshing...") : pt("Refresh details")}</span>
+              </button>
             </div>
           </div>
 
-          <div className="grid gap-3 xl:w-[320px] xl:grid-cols-1">
-            {paymentDetail.order?.id ? (
-              <button
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-[16px] border border-[#e2cbbb] bg-white/90 px-4 text-[14px] font-semibold text-[#703619] shadow-[0_10px_24px_rgba(51,30,17,0.08)] transition hover:-translate-y-[1px] hover:border-[#cf6e38] hover:bg-[#fff7f2]"
-                onClick={() => navigate(`/orders/${encodeURIComponent(paymentDetail.order.id)}`)}
-                type="button"
-              >
-                <span>{pt("View Order")}</span>
-                <ArrowUpRight size={16} />
-              </button>
-            ) : null}
-            <button
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-[16px] bg-[linear-gradient(135deg,#d97342_0%,#c65b2d_100%)] px-4 text-[14px] font-semibold text-white shadow-[0_16px_34px_rgba(198,91,45,0.24)] transition hover:-translate-y-[1px] hover:shadow-[0_20px_40px_rgba(198,91,45,0.3)]"
-              disabled={isRefreshing}
-              onClick={handleRefreshDetails}
-              type="button"
-            >
-              <RefreshCw size={16} />
-              <span>{isRefreshing ? pt("Refreshing...") : pt("Refresh details")}</span>
-            </button>
+          {/* Title & Subtitle */}
+          <div>
+            <span className="inline-flex rounded-full border border-[#efc5b1] bg-[#fff4ec] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#cf6e38]">
+              {pt("Payment Operations")}
+            </span>
+            <h1 className="mt-2.5 text-[30px] font-black leading-tight tracking-[-0.04em] text-[#191310] sm:text-[36px]">
+              {paymentDetail.invoiceNumber}
+            </h1>
+            <p className="mt-1.5 max-w-3xl text-[14px] leading-6 text-[#5f524a]">
+              {pt("Review customer payment proof, vendor payout readiness, settlement details, and finance activity from one place.")}
+            </p>
+          </div>
+
+          {/* Full-width 4-Column Metadata Grid */}
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="rounded-[14px] border border-[#eddcd0] bg-white px-4 py-3 shadow-2xs">
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#1f1711]">
+                {pt("Customer")}
+              </p>
+              <p className="mt-1 truncate text-[15px] font-bold text-[#1f1711]">
+                {paymentDetail.customer.fullName}
+              </p>
+            </div>
+            <div className="rounded-[14px] border border-[#eddcd0] bg-white px-4 py-3 shadow-2xs">
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#1f1711]">
+                {pt("Vendor")}
+              </p>
+              <p className="mt-1 truncate text-[15px] font-bold text-[#1f1711]">
+                {paymentDetail.vendor.name}
+              </p>
+            </div>
+            <div className="rounded-[14px] border border-[#eddcd0] bg-white px-4 py-3 shadow-2xs">
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#1f1711]">
+                {pt("Order Status")}
+              </p>
+              <p className="mt-1 truncate text-[15px] font-bold text-[#cf6e38]">
+                {pt(paymentDetail.order.status)}
+              </p>
+            </div>
+            <div className="rounded-[14px] border border-[#eddcd0] bg-white px-4 py-3 shadow-2xs">
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#1f1711]">
+                {pt("Last Updated")}
+              </p>
+              <p className="mt-1 truncate text-[15px] font-bold text-[#1f1711]">
+                {payoutDate(paymentDetail.updatedAtLabel)}
+              </p>
+            </div>
           </div>
         </div>
       </section>

@@ -223,7 +223,7 @@ export default function VendorsTable({
                     </td>
                     <td className="px-2 py-4 align-middle">
                       <button
-                        className={`inline-flex min-w-[100px] cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-bold leading-none ${
+                        className={`inline-flex w-[138px] cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-bold leading-none ${
                           statusClasses[row.status] || "bg-[#fcfbfa] text-[#6f655e]"
                         }`}
                         onClick={() => navigate(getVendorNavigationPath(row))}

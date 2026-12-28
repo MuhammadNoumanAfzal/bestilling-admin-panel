@@ -40,6 +40,8 @@ export const ADMIN_VENDORS_QUERY = `
         joinedAt
         status
         avatarUrl
+        acceptsOfferRequests
+        minimumOfferAmount
         applicationStatus
         canApprove
         missingRequirements {

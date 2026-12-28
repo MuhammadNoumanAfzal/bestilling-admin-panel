@@ -13,8 +13,19 @@ function TimelineIcon({ status }) {
   return <Circle size={14} className={status === "current" ? "text-white" : "text-[#18120f]"} fill="currentColor" />;
 }
 
+const SYSTEM_AUTO_CANCEL_NO = "Leverandøren svarte ikke innen svarfristen. Bestillingen ble kansellert automatisk.";
+const SYSTEM_AUTO_CANCEL_EN = "The vendor did not respond before the deadline. The order was automatically canceled.";
+
 export default function OrderTimelineCard({ timeline }) {
-  useOrderLanguage();
+  const lang = useOrderLanguage();
+  const isNorwegian = /^(no|nb|nn)/i.test(String(lang || ""));
+  const translateReason = (rawReason) => {
+    const trimmed = String(rawReason || "").trim();
+    if (!isNorwegian && trimmed === SYSTEM_AUTO_CANCEL_NO) {
+      return SYSTEM_AUTO_CANCEL_EN;
+    }
+    return trimmed;
+  };
   return (
     <article className="h-full rounded-[14px] border border-[#ddd6cf] bg-white p-5 shadow-[0_6px_16px_rgba(53,34,20,0.05)]">
       <header className="mb-6 flex items-center gap-2 border-b border-[#eee4dd] pb-3">
@@ -59,7 +70,7 @@ export default function OrderTimelineCard({ timeline }) {
                       {orderDate(step.happenedAt || step.happenedAtLabel)}
                     </span>
                   </div>
-                  <p className="text-[12px] leading-4 text-[#8a7f76]">{step.description?.startsWith("Order was canceled. Reason: ") ? ot("Order was canceled. Reason: {{reason}}", { reason: step.description.slice("Order was canceled. Reason: ".length) }) : ot(step.description)}</p>
+                  <p className="text-[12px] leading-4 text-[#8a7f76]">{step.description?.startsWith("Order was canceled. Reason: ") ? ot("Order was canceled. Reason: {{reason}}", { reason: translateReason(step.description.slice("Order was canceled. Reason: ".length)) }) : ot(step.description)}</p>
                   {step.actor ? (
                     <p className="text-[11px] font-medium text-[#a0897f]">{ot("By")}{" "}{step.actor}</p>
                   ) : null}

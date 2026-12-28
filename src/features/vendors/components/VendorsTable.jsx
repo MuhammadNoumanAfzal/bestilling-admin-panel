@@ -198,6 +198,13 @@ export default function VendorsTable({
                           src={row.avatarUrl}
                           subtitle={row.city}
                         />
+                        {row.acceptsOfferRequests ? (
+                          <span className="mt-1 inline-flex items-center rounded-full border border-[#f2d6c4] bg-[#fff3eb] px-2 py-0.5 text-[10.5px] font-semibold text-[#c45f2b]">
+                            {row.minimumOfferAmount
+                              ? `Tilbud ON · min. ${Number(row.minimumOfferAmount).toLocaleString("nb-NO")} kr`
+                              : "Tilbud ON"}
+                          </span>
+                        ) : null}
                       </button>
                     </td>
                     <td className="hidden px-2 py-4 text-[15px] font-semibold text-[#18120f] align-middle 2xl:table-cell">

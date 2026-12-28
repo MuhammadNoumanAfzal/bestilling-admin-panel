@@ -32,20 +32,11 @@ const parseDisplayAmount = parseMoney;
 
 const formatDisplayAmount = formatMoney;
 
-function buildVatInclusiveAdminAmount(order, commissionPreview) {
-  const grossAmount = parseDisplayAmount(commissionPreview?.grossOrderAmount);
-
-  if (grossAmount <= 0) {
-    return order.amount;
-  }
-
-  return {
-    ...order.amount,
-    subtotal: commissionPreview.grossOrderAmount,
-    tax: formatDisplayAmount(grossAmount - grossAmount / 1.15),
-    total: commissionPreview.grossOrderAmount,
-    balanceDue: commissionPreview.grossOrderAmount,
-  };
+function buildVatInclusiveAdminAmount(order) {
+  // Always trust the authoritative order.amount from backend adminOrder
+  // (VAT is calculated on food only, and reflects all order modifications).
+  // Never overwrite with stale commissionPreview.grossOrderAmount (which includes delivery).
+  return order.amount;
 }
 
 function buildVatInclusiveAdminItems(order, displayAmount) {
@@ -325,7 +316,17 @@ export default function OrderDetailPage() {
 
       <section className="grid gap-3.5 grid-cols-2 lg:grid-cols-4">
         <OverviewCard icon={DollarSign} label={ot("Order Amount")} value={displayAmount.total} />
-        <OverviewCard icon={Calendar} label={ot("Order Type")} value={ot(order.eventType)} />
+        <OverviewCard
+          icon={Calendar}
+          label={ot("Order Type")}
+          value={ot(
+            String(order.eventType || "").toUpperCase() === "DELIVERY"
+              ? "Delivery"
+              : String(order.eventType || "").toUpperCase() === "PICKUP"
+              ? "Pickup"
+              : order.eventType
+          )}
+        />
         <OverviewCard
           icon={order.status === "Canceled" ? XCircle : order.status === "Delivered" ? CheckCircle : Clock}
           label={ot("Order Status")}

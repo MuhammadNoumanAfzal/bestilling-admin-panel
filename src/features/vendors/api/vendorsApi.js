@@ -207,6 +207,8 @@ function normalizeVendorRow(item) {
       : [],
     avatar: toInitials(name),
     avatarUrl: item?.avatarUrl || "",
+    acceptsOfferRequests: Boolean(item?.acceptsOfferRequests),
+    minimumOfferAmount: item?.minimumOfferAmount ?? null,
   };
 }
 
@@ -263,6 +265,8 @@ function normalizeVendorListResponse(response) {
             revenueValue: Number(item?.revenue?.amount ?? 0),
             avatar: toInitials(item?.name),
             avatarUrl: item?.avatarUrl || "",
+    acceptsOfferRequests: Boolean(item?.acceptsOfferRequests),
+    minimumOfferAmount: item?.minimumOfferAmount ?? null,
           }))
         : [],
       recentRequests: Array.isArray(response?.sidePanels?.recentRequests)
@@ -272,6 +276,8 @@ function normalizeVendorListResponse(response) {
             city: item?.city || "Unknown",
             avatar: toInitials(item?.name),
             avatarUrl: item?.avatarUrl || "",
+    acceptsOfferRequests: Boolean(item?.acceptsOfferRequests),
+    minimumOfferAmount: item?.minimumOfferAmount ?? null,
             joinDateValue: item?.submittedAt || "",
             time: formatRelativeTime(item?.submittedAt),
             status: normalizeVendorStatus(item?.status),

@@ -142,6 +142,14 @@ const navigation = [
     matchPaths: ["/orders"],
   },
   {
+    label: "Offer Requests",
+    to: "/offers",
+    icon: FileText,
+    description: "Review negotiated menu offer requests and quotes.",
+    keywords: ["offers", "tilbud", "quotes", "negotiation"],
+    matchPaths: ["/offers"],
+  },
+  {
     label: "Customers",
     to: "/customers",
     icon: Users,
@@ -243,6 +251,10 @@ const pageMeta = {
   "/orders": {
     title: "Orders",
     subtitle: "Monitor order flow, exceptions, and service level performance.",
+  },
+  "/offers": {
+    title: "Offer Requests",
+    subtitle: "Monitor negotiated menu offer requests, quotes, and conversions.",
   },
   "/customers": {
     title: "Customers",

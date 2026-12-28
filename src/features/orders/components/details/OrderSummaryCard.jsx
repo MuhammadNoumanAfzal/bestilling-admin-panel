@@ -8,10 +8,12 @@ export default function OrderSummaryCard({ amount, payment }) {
   const isNo = /^(nb|no|nn)/i.test(i18n.resolvedLanguage || i18n.language || "");
 
   const grossSubtotal = parseMoney(amount.subtotal);
+  const discountAmount = parseMoney(amount.discount);
   const vatAmount = parseMoney(amount.tax);
-  const showNetBreakdown = vatAmount > 0 && grossSubtotal >= vatAmount;
+  const effectiveFoodGross = Math.max(0, grossSubtotal - discountAmount);
+  const showNetBreakdown = vatAmount > 0 && effectiveFoodGross >= vatAmount;
   const displaySubtotal = showNetBreakdown
-    ? formatMoney(Math.max(0, grossSubtotal - vatAmount))
+    ? formatMoney(Math.max(0, effectiveFoodGross - vatAmount))
     : amount.subtotal;
 
   return (
@@ -31,6 +33,12 @@ export default function OrderSummaryCard({ amount, payment }) {
           </span>
           <span className="font-bold tabular-nums text-[#18120f]">{displaySubtotal}</span>
         </div>
+        {discountAmount > 0 ? (
+          <div className="flex items-center justify-between rounded-md bg-[#eefaf2] px-2 py-1 text-[13px] text-[#1c7a42]">
+            <span className="font-semibold">{isNo ? "Tilbudsrabatt" : ot("Discount")}</span>
+            <span className="font-bold tabular-nums">−{amount.discount}</span>
+          </div>
+        ) : null}
         <div className="flex items-center justify-between text-[13px]">
           <span className="font-semibold text-[#1f1711]">{ot("Service Fee")}</span>
           <span className="font-bold tabular-nums text-[#18120f]">{amount.serviceFee}</span>

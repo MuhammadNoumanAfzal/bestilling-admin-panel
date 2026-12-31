@@ -227,6 +227,7 @@ function formatIdentityProvider(provider) {
 }
 
 function IdentityVerificationCard({ identityVerification = {} }) {
+  return null;
   useVendorLanguage();
   const isVerified = Boolean(identityVerification.isVerified);
   const Icon = isVerified ? BadgeCheck : ShieldAlert;
